@@ -1,1 +1,1 @@
-[1.如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E6%9E%9C%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)
+[1.如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)
