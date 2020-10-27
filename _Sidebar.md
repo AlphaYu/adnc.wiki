@@ -1,1 +1,13 @@
-[![Stargazers over time](https://starchart.cc/caarlos0/starcharts.svg)](https://starchart.cc/alphayu/adnc)
+#### 如何调试与部署
+1. [Adnc如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)<br/>
+1. Adnc如何手动部署(docker)<br/>
+1. Adnc如何自动部署(jekenis+docker)<br/>
+1. Adnc如何自动部署(jekenis+docker+k8s)<br/>
+#### 如何开发
+1. Adnc如何认证与鉴权(jwt)
+1. Adnc如何开发基本业务
+1. Adnc如何使用多级缓存(easycaching)
+1. Adnc如何调用其他微服务(refit,refitconsul)
+1. Adnc如何使用消息队列(rabbitmq)
+1. Adnc如何使用EventBus(Cap)
+1. Adnc如何配置网关(ocelot)
