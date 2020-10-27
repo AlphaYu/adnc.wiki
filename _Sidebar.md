@@ -1,1 +1,1 @@
-:heavy_check_mark::fire:Adnc是一个轻量级的.Net Core微服务(microservices)快速开发框架,同时也可以应用于单体架构系统的开发。框架基于JWT认证授权，包含基础的后台管理功能，代码简洁、易上手、学习成本低、开箱即用。
+:heavy_check_mark::fire:Adnc是一个轻量级的.Net Core微服务(microservices)快速开发框架。
