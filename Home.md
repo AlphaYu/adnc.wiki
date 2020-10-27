@@ -1,3 +1,4 @@
+![](https://discourse-cloud-file-uploads.s3.dualstack.us-west-2.amazonaws.com/github/original/2X/c/c0e0f8a6eae69b57a7465cdc578fc63874783f8d.png)
 ### 前言
 :heavy_check_mark::fire:Adnc是一个轻量级的.Net Core微服务(microservices)快速开发框架,同时也可以应用于单体架构系统的开发。<br/>
 框架基于JWT认证授权、集成了微服务相关配套组件、包含基础的后台管理功能。<br/>
