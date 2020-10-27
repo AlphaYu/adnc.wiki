@@ -18,4 +18,4 @@
 1. Adnc如何配置网关(ocelot)
 1. Adnc如何使用注册/配置中心(consul)
 1. Adnc如何开启链路追踪(skywalking)
-1. Adnc如何配置健康监测(aspNetCore.healthchecks)
+1. Adnc如何配置健康监测(aspnetcore.healthchecks)
