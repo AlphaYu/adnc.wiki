@@ -1,8 +1,8 @@
 ![](https://discourse-cloud-file-uploads.s3.dualstack.us-west-2.amazonaws.com/github/original/2X/c/c0e0f8a6eae69b57a7465cdc578fc63874783f8d.png)
 ### 前言
 :heavy_check_mark::fire:Adnc是一个轻量级的.Net Core微服务(microservices)快速开发框架,同时也可以应用于单体架构系统的开发。<br/>
-框架基于JWT认证授权、集成了微服务相关配套组件、包含基础的后台管理功能。<br/>
-代码简洁、易上手、学习成本低、开箱即用。
+代码简洁、易上手、学习成本低、开箱即用。框架基于JWT认证授权、集成了微服务相关配套组件、包含基础的后台管理功能。<br/>
+
 ### 文档目录
 #### 如何调试与部署
 1. [Adnc如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)<br/>
