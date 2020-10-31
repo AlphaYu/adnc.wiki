@@ -65,6 +65,57 @@ consul_server_3  3cc9fc4e-a65c-1666-ab4c-d6cb5cfefd8a  172.17.0.4:8300  follower
 ```
 docker run -d -p 8550:8500 --restart=always -v /data/consul/client1/config:/consul/config -e CONSUL_BIND_INTERFACE='eth0' --name=consul_client_1 consul agent -node=consul_client_1 -join=$JOIN_IP -client='0.0.0.0' -datacenter=adnc_dc -config-dir /consul/config
 ```
-> consul安装完成，我们在浏览器输入`http://你的主机IP:8510/ui/adnc_dc/nodes`,应该可以看到4个节点。
+> consul安装完成，我们在浏览器输入`http://你的主机IP:8510/ui/adnc_dc/nodes`,应该可以看到4个节点。如下图：
 ***
-
+## 安装SkyWalking 
+[SkyWalking](https://skywalking.apache.org/zh/)是观察性分析平台和应用性能管理系统。<br/>
+提供分布式追踪、服务网格遥测分析、度量聚合和可视化一体化解决方案。<br/>
+skywalking需要安装三个软件elasticsearch，skywalking-oap-server，skywalking-ui。<br/>
+> elasticsearch 一个分布式、高扩展、高实时的搜索与数据分析存储引擎<br/>
+> skywalking-oap-server 可观测性分析平台,可以以从多种数据源接收数据，分析Tracing和Metrics<br/>
+> skywalking-ui UI<br/>
+我们通过dockeer_compose 安装
+``
+docker-compose -f sw-compose.yml up -d
+``
+sw-compose.yml 
+```
+version: '3.3'
+services:
+  elasticsearch:
+    image: elasticsearch:6.8.0
+    container_name: skywalking-es
+    restart: always
+    ports:
+      - 9200:9200
+      - 9300:9300
+    environment:
+      discovery.type: single-node
+      TZ: Asia/Shanghai
+      ES_JAVA_OPTS: -Xms256m
+  oap:
+    image: apache/skywalking-oap-server:6.1.0
+    container_name: skywalking-oap
+    depends_on:
+      - elasticsearch
+    links:
+      - elasticsearch
+    restart: always
+    ports:
+      - 11800:11800
+      - 12800:12800
+    environment:
+      TZ: Asia/Shanghai
+  ui:
+    image: apache/skywalking-ui:6.1.0
+    container_name: skywalking-ui
+    depends_on:
+      - oap
+    links:
+      - oap
+    restart: always
+    ports:
+      - 18886:8080
+    environment:
+      collector.ribbon.listOfServers: oap:12800
+```
