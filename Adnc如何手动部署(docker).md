@@ -75,9 +75,9 @@ skywalking需要安装三个软件elasticsearch，skywalking-oap-server，skywal
 > skywalking-oap-server 可观测性分析平台,可以以从多种数据源接收数据，分析Tracing和Metrics<br/>
 > skywalking-ui UI<br/>
 我们通过dockeer_compose 安装,安装过程因为墙的原因，可能需要的时间比较长，耐心等待<br/>
-``
+```
 docker-compose -f sw-compose.yml up -d
-``
+```
 sw-compose.yml 
 ```
 version: '3.3'
@@ -119,5 +119,23 @@ services:
     environment:
       collector.ribbon.listOfServers: oap:12800
 ```
-> skywalking安装完成，我们访问`http://你的服务器IP:18886/`,会出现登录页面,默认账号/密码 都是 admin
+> skywalking安装完成，我们访问`http://你的服务器IP:18886/`,会出现登录页面,默认账号/密码 都是 admin<br/>
+> 到此为止，serverapi 需要的软件都已经安装完成(除nginx，ngnix的安装会在部署前端的时候介绍)<br/>
+> 下面正式进入主题，配置与部署。微服务的第一次部署是比较繁琐的，很多事情要做，往后就简单方便了<br/>
 ***
+## 配置consul的Key/Value，系统会从consul读取appsetting的配置，并填充configuration对象。
+1. consul的key/vaule配置有3种方法，1、通过类似postman工具直接调用api;2、创建配置文件上传到节点目录；3、直接登录服务节点UI界面配置。<br/>
+我们采用第三种最简单的方式，直接登录UI界面，配置key/value。<br/>
+adnc有5个webapp需要部署<br/>
+|  服务名   | 描述  |
+|  ----  | ----  |
+| Adnc.Infr.Gateway   | ocelot网关 |
+| Adnc.Infr.HealthCheckUI  | 健康监测UI|
+| Adnc.Usr.WebApi  | 用户中心服务|
+| Adnc.Main.WebApi  | 运维中心服务|
+| Adnc.Cus.WebApi  | 客户中心服务| 
+
+
+
+
+
