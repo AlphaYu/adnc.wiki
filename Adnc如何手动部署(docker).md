@@ -12,7 +12,7 @@ consul 原来图。
 ```
 docker pull consul
 ```
-1. 部署服务节点server1
+2. 部署服务端节点server1
 > -d 后台运行<br/>
 > -p 8510:8500 主机8510端口映射到容器8500端口。这样，主机IP:8510就可以访问容器了。<br/>
 > -v 挂载文件，-v 参数可以出现多次，我们分别将data数据与config存放在主机。<br/>
@@ -24,4 +24,36 @@ docker pull consul
 > -datacenter=adnc_dc 集群数据中心名称<br/>
 ```
 docker run -d -p 8510:8500 --restart=always -v /root/data/consul/server1/data:/consul/data -v /root/data/consul/server1/config/:/consul/config -e CONSUL_BIND_INTERFACE='eth0' --privileged=true --name=consul_server_1 consul agent -server -bootstrap-expect=3 -ui -node=consul_server_1 -client='0.0.0.0' -data-dir /consul/data -config-dir /consul/config -datacenter=adnc_dc;　
+```
+3. 为了让Consul实例2加入集群，首先获取一下Consul节点1的IP地址。
+```
+JOIN_IP="$(docker inspect -f '{{.NetworkSettings.IPAddress}}' consul_server_1)";
+```
+4. 部署服务端节点server2
+> -join=$JOIN_IP $JOIN_IP 说明获取的server1节点ip,表示加入server1。<br/>
+> -name=consul_server_2<br/>
+> -node=consul_server_2<br/>
+> -datacenter=adnc_dc<br/>
+```
+docker run -d -p 8520:8500 --restart=always -v /root/data/consul/server2/data:/consul/data -v /root/data/consul/server2/config/:/consul/config -e CONSUL_BIND_INTERFACE='eth0' --privileged=true --name=consul_server_2 consul agent -server -ui -node=consul_server_2 -client='0.0.0.0' -datacenter=adnc_dc -data-dir /consul/data -config-dir /consul/config -join=$JOIN_IP;　
+``` 
+5. 部署服务端节点server3
+> -join=$JOIN_IP $JOIN_IP 说明获取的server1节点ip,表示加入server1。<br/>
+> -name=consul_server_3<br/>
+> -node=consul_server_3<br/>
+> -datacenter=adnc_dc<br/>
+```
+docker run -d -p 8530:8500 --restart=always -v /root/data/consul/server3/data:/consul/data -v /root/data/consul/server3/config/:/consul/config -e CONSUL_BIND_INTERFACE='eth0' --privileged=true --name=consul_server_3 consul agent -server -ui -node=consul_server_3 -client='0.0.0.0' -datacenter=adnc_dc -data-dir /consul/data -config-dir /consul/config -join=$JOIN_IP;
+```
+6. 验证服务端节点是否加入集群
+```
+docker exec consul_server_1 consul operator raft list-peers
+```
+显示信息如下，表示成功集群成功搭建，consul_server_1是leader。
+```
+[root@VM-0-4-centos ~]# docker exec consul_server_1 consul operator raft list-peers
+Node             ID                                    Address          State     Voter  RaftProtocol
+consul_server_1  0026bb2d-d2e8-5681-a3ad-ada57036e2e1  172.17.0.2:8300  leader    true   3
+consul_server_2  fc655a2d-556b-f6aa-1b17-d189da0081b4  172.17.0.3:8300  follower  true   3
+consul_server_3  3cc9fc4e-a65c-1666-ab4c-d6cb5cfefd8a  172.17.0.4:8300  follower  true   3
 ```
