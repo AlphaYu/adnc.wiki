@@ -74,7 +74,7 @@ skywalking需要安装三个软件elasticsearch，skywalking-oap-server，skywal
 > elasticsearch 一个分布式、高扩展、高实时的搜索与数据分析存储引擎<br/>
 > skywalking-oap-server 可观测性分析平台,可以以从多种数据源接收数据，分析Tracing和Metrics<br/>
 > skywalking-ui UI<br/>
-我们通过dockeer_compose 安装
+我们通过dockeer_compose 安装,安装过程因为墙的原因，可能需要的时间比较长，耐心等待<br/>
 ``
 docker-compose -f sw-compose.yml up -d
 ``
@@ -119,3 +119,5 @@ services:
     environment:
       collector.ribbon.listOfServers: oap:12800
 ```
+> skywalking安装完成，我们访问`http://你的服务器IP:18886/`,会出现登录页面,默认账号/密码 都是 admin
+***
