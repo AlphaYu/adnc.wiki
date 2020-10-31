@@ -19,7 +19,7 @@ docker pull consul
 > --name=consul_server_1 容器的名称，这里不要用重复的名称，要有一点规则。<br/>
 > -server 表示服务节点<br/>
 > -bootstrap-expect=3：表示期望提供的SERVER节点数目，数目一达到，它就会被激活，然后就是LEADER了。我们设定是3个服务节点，部署consul集成server节点至少3个。<br/>
-> -ui 开启ui界面，部署成功后我们可以通过http://你的主机Ip:8510，访问这个节点的ui界面。<br/>
+> -ui 开启ui界面，部署成功后我们可以通过`http://你的主机Ip:8510`，访问这个节点的ui界面。<br/>
 > -node=consul_server_1 节点名字，最好和容器名称一样，方便运维。 <br/>
 > -datacenter=adnc_dc 集群数据中心名称<br/>
 ```
@@ -30,7 +30,7 @@ docker run -d -p 8510:8500 --restart=always -v /root/data/consul/server1/data:/c
 JOIN_IP="$(docker inspect -f '{{.NetworkSettings.IPAddress}}' consul_server_1)";
 ```
 4. 部署服务端节点server2
-> -join=$JOIN_IP $JOIN_IP 说明获取的server1节点ip,表示加入server1。<br/>
+> -join=$JOIN_IP $JOIN_IP 上面获取的server1节点的ip,join表示加入集群。<br/>
 > -name=consul_server_2<br/>
 > -node=consul_server_2<br/>
 > -datacenter=adnc_dc<br/>
@@ -38,7 +38,7 @@ JOIN_IP="$(docker inspect -f '{{.NetworkSettings.IPAddress}}' consul_server_1)";
 docker run -d -p 8520:8500 --restart=always -v /root/data/consul/server2/data:/consul/data -v /root/data/consul/server2/config/:/consul/config -e CONSUL_BIND_INTERFACE='eth0' --privileged=true --name=consul_server_2 consul agent -server -ui -node=consul_server_2 -client='0.0.0.0' -datacenter=adnc_dc -data-dir /consul/data -config-dir /consul/config -join=$JOIN_IP;　
 ``` 
 5. 部署服务端节点server3
-> -join=$JOIN_IP $JOIN_IP 说明获取的server1节点ip,表示加入server1。<br/>
+> -join=$JOIN_IP $JOIN_IP 上面获取的server1节点的ip,join表示加入集群。<br/>
 > -name=consul_server_3<br/>
 > -node=consul_server_3<br/>
 > -datacenter=adnc_dc<br/>
@@ -49,7 +49,7 @@ docker run -d -p 8530:8500 --restart=always -v /root/data/consul/server3/data:/c
 ```
 docker exec consul_server_1 consul operator raft list-peers
 ```
-显示信息如下，表示成功集群成功搭建，consul_server_1是leader。
+显示信息如下，表示集群搭建成功，consul_server_1是leader。
 ```
 [root@VM-0-4-centos ~]# docker exec consul_server_1 consul operator raft list-peers
 Node             ID                                    Address          State     Voter  RaftProtocol
@@ -57,3 +57,14 @@ consul_server_1  0026bb2d-d2e8-5681-a3ad-ada57036e2e1  172.17.0.2:8300  leader  
 consul_server_2  fc655a2d-556b-f6aa-1b17-d189da0081b4  172.17.0.3:8300  follower  true   3
 consul_server_3  3cc9fc4e-a65c-1666-ab4c-d6cb5cfefd8a  172.17.0.4:8300  follower  true   3
 ```
+7. 部署client节点并且加入集群，client节点可以N多个，一般来说每台服务器都需要部署一个client节点。
+> -join=$JOIN_IP $JOIN_IP 上面获取的server1节点的ip,join表示加入集群。<br/>
+> -name=consul_client_1<br/>
+> -node=consul_client_1<br/>
+> -datacenter=adnc_dc<br/>
+```
+docker run -d -p 8550:8500 --restart=always -v /data/consul/client1/config:/consul/config -e CONSUL_BIND_INTERFACE='eth0' --name=consul_client_1 consul agent -node=consul_client_1 -join=$JOIN_IP -client='0.0.0.0' -datacenter=adnc_dc -config-dir /consul/config
+```
+> consul安装完成，我们在浏览器输入`http://你的主机IP:8510/ui/adnc_dc/nodes`,应该可以看到4个节点。
+***
+
