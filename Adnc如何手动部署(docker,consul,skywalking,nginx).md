@@ -181,7 +181,7 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     }
   },
   "Mysql": {
-    "WriteDbConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=aaaa;"
+    "ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=aaaa;"
   },
   "Redis": {
     "MaxRdSecond": 120,
@@ -209,6 +209,7 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
   },
   "AllowedHosts": "*",
   "CorsHosts": "http://localhost:5888",
+  "SSOAuthentication": false,
   "JWT": {
     "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
     "Issuer": "172.16.0.4",
