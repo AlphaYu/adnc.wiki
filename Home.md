@@ -10,6 +10,7 @@
 1. Adnc如何自动部署(jekenis+docker)<br/>
 1. Adnc如何自动部署(jekenis+docker+k8s)<br/>
 #### 如何开发
+1. [Adnc如何实现读写分离](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E8%AF%BB%E5%86%99%E5%88%86%E7%A6%BB)<br/>
 1. Adnc如何认证与鉴权(jwt)
 1. Adnc如何开发基本业务
 1. Adnc如何使用多级缓存(easycaching)
