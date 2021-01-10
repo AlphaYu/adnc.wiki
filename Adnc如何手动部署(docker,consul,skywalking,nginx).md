@@ -196,7 +196,7 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     }
   },
   "MongoDb": {
-    "ConnectionStrings": "mongodb://alpha:football@172.16.0.4:13017/Logs",
+    "ConnectionString": "mongodb://alpha:football@172.16.0.4:13017/logs?authSource=logs",
     "CollectionNamingConvention": 2,
     "PluralizeCollectionNames": true
   },
