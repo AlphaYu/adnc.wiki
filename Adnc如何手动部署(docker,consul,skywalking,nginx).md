@@ -331,7 +331,7 @@ ENTRYPOINT ["dotnet", "Adnc.Usr.WebApi.dll"]
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-usr-webapi .
 ```
-- 启动`adnc-cus-webapi`容器,容器监听`7010`端口
+- 启动`adnc-usr-webapi`容器,容器监听`7010`端口
 ```
 #把172.16.0.4换成你自己的ip，172.16.0.4是我腾讯服务器的内网ip
 #容器正常启动后，会自动注册到consul
