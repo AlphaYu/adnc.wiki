@@ -472,7 +472,7 @@ docker build -t adnc-health .
 ```
 docker run --name adnc-health -d -p 8666:80 adnc-health
 ```
-- 直接进入`HealthCheckUI`界面`http://服务器ip:8666`，查看服务的健康状态。
+- 直接进入`HealthCheckUI`界面`http://服务器ip:8666/healthchecks-ui`，查看服务的健康状态。
 
 
 ---
