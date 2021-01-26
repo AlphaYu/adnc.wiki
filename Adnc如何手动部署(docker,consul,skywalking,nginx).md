@@ -160,7 +160,7 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     }
   },
   "AllowedHosts": "*",
-  "CorsHosts": "http://你前端服务器的ip"
+  "CorsHosts": "http://你前端服务器的ip:端口"
 }
 ```
 - 配置`/adnc/production/usr/appsettings`<br/>
