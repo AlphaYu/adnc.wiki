@@ -438,7 +438,7 @@ docker build -t adnc-gateway .
 ```
 - 启动`adnc-gateway`容器,容器监听`8888`端口，并挂载`config`目录
 ```
-#把172.16.0.4换成你自己的ip，172.16.0.4是我腾讯服务器的内网ip
+#启动网关
 docker run --name adnc-gateway-8888 -d -p 8888:80 -v /root/wwwroot/adnc_gateway/Config:/app/Config adnc-gateway
 ```
 - 进入`gateway`首页`http://服务器ip:8888`，会显示`Hello Ocelot,production!`
