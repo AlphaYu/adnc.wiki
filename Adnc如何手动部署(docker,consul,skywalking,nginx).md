@@ -160,7 +160,7 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     }
   },
   "AllowedHosts": "*",
-  "CorsHosts": "http://你前端服务器的ip"
+  "CorsHosts": "http://你前端服务器的ip:端口"
 }
 ```
 - 配置`/adnc/production/usr/appsettings`<br/>
@@ -436,9 +436,9 @@ ENTRYPOINT ["dotnet", "Adnc.Infr.Gateway.dll"]
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-gateway .
 ```
-- 启动`adnc-cus-webapi`容器,容器监听`8888`端口，并挂载`config`目录
+- 启动`adnc-gateway`容器,容器监听`8888`端口，并挂载`config`目录
 ```
-#把172.16.0.4换成你自己的ip，172.16.0.4是我腾讯服务器的内网ip
+#启动网关
 docker run --name adnc-gateway-8888 -d -p 8888:80 -v /root/wwwroot/adnc_gateway/Config:/app/Config adnc-gateway
 ```
 - 进入`gateway`首页`http://服务器ip:8888`，会显示`Hello Ocelot,production!`
@@ -472,7 +472,7 @@ docker build -t adnc-health .
 ```
 docker run --name adnc-health -d -p 8666:80 adnc-health
 ```
-- 直接进入`HealthCheckUI`界面`http://服务器ip:8666`，查看服务的健康状态。
+- 直接进入`HealthCheckUI`界面`http://服务器ip:8666/healthchecks-ui`，查看服务的健康状态。
 
 
 ---
