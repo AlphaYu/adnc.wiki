@@ -298,15 +298,15 @@ copy下面内容到`ocelot.production.json`中，不要用现有的配置，因�
 ---
 
 ## 发布/部署
-1. 在服务器上建`wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_health`、`adnc_usr`、`andc_cus`、`adnc_maint`、`nginx` 6个子目录。
->依次发布`adnc.infr.gateway`、`adnc.infr.healthui`、`adnc.cus.webapi`、`andc.usr.webapi`、`adnc.maint.webapi`<br/>
+1. 在服务器上建`wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_health`、`adnc_usr`、`adnc_cus`、`adnc_maint`、`nginx` 6个子目录。
+>依次发布`adnc.infr.gateway`、`adnc.infr.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
 >部署模式：`框架依赖` <br/>
 2. 发布成功后分别上传到服务器各自对应目录里面。
 
 ---
 
 ### Adnc.Usr.WebApi
-- 进入`andc_usr`的目录，新建一个`Dockerfile`文件，内容如下
+- 进入`adnc_usr`的目录，新建一个`Dockerfile`文件，内容如下
 ```
 #adnc.usr.webapi
 #使用asp.net core 3.1作为基础镜像，起一个别名为base
@@ -326,7 +326,7 @@ ENV TZ Asia/Shanghai
 #启动服务
 ENTRYPOINT ["dotnet", "Adnc.Usr.WebApi.dll"]
 ```
-- 在`andc_usr`目录下打包镜像文
+- 在`adnc_usr`目录下打包镜像文
 ```
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-usr-webapi .
@@ -342,7 +342,7 @@ docker run --name adnc-usr-webapi-7010 -d -p 7010:80 --env DOCKER_LISTEN_HOSTAND
 ---
 
 ### Adnc.Maint.WebApi
-- 进入`andc_maint`的目录，新建一个`Dockerfile`文件，内容如下
+- 进入`adnc_maint`的目录，新建一个`Dockerfile`文件，内容如下
 ```
 #adnc.maint.webapi
 #使用asp.net core 3.1作为基础镜像，起一个别名为base
@@ -362,7 +362,7 @@ ENV TZ Asia/Shanghai
 #启动服务
 ENTRYPOINT ["dotnet", "Adnc.Maint.WebApi.dll"]
 ```
-- 在`andc_maint`目录下打包镜像文
+- 在`adnc_maint`目录下打包镜像文
 ```
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-maint-webapi .
@@ -378,9 +378,9 @@ docker run --name adnc-maint-webapi-7020 -d -p 7020:80 --env DOCKER_LISTEN_HOSTA
 ---
 
 ### Adnc.Cus.WebApi
-- 进入`andc_cus`的目录，新建一个`Dockerfile`文件，内容如下
+- 进入`adnc_cus`的目录，新建一个`Dockerfile`文件，内容如下
 ````
-#andc.cus.webpai
+#adnc.cus.webpai
 #使用asp.net core 3.1作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
 #设置容器的工作目录为/app
@@ -398,7 +398,7 @@ ENV TZ Asia/Shanghai
 #启动服务
 ENTRYPOINT ["dotnet", "Adnc.Cus.WebApi.dll"]
 ````
-- 在`andc_cus`目录下打包镜像文
+- 在`adnc_cus`目录下打包镜像文
 ```
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-cus-webapi .
@@ -415,9 +415,9 @@ docker run --name  adnc-cus-webapi-7030 -d -p 7030:80 --env DOCKER_LISTEN_HOSTAN
 
 ### Adnc.Infr.Gateway
 
-- 进入`andc_gateway`的目录，新建一个`Dockerfile`文件，内容如下
+- 进入`adnc_gateway`的目录，新建一个`Dockerfile`文件，内容如下
 ````
-#andc.infr.gateway
+#adnc.infr.gateway
 #使用asp.net core 3.1作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
 #设置容器的工作目录为/app
@@ -431,7 +431,7 @@ ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 ENV TZ Asia/Shanghai
 ENTRYPOINT ["dotnet", "Adnc.Infr.Gateway.dll"]
 ````
-- 在`andc_gateway`目录下打包镜像文
+- 在`adnc_gateway`目录下打包镜像文
 ```
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-gateway .
