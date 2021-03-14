@@ -3,7 +3,7 @@
 </div>
 
 ## 前言
-本文主要介绍在Adnc框架中实体如何映射到数据库，示例采用CodeFirst模式，当然你也可以使用DBFirst模式。
+&ensp; &ensp; 本文主要介绍在Adnc框架中实体如何映射到数据库，示例采用CodeFirst模式，当然你也可以使用DBFirst模式。
 本文所有操作都是在`Adnc.Cust`微服务中完成，其它微服务定义方式都一样。
 
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%80)-%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD" title="如何使用仓储(一)-基础功能">如何使用仓储(一)-基础功能</a>
