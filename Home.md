@@ -10,6 +10,7 @@
 1. [Adnc如何实现读写分离](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E8%AF%BB%E5%86%99%E5%88%86%E7%A6%BB)<br/>
 1. [Adnc如何使用仓储(一)-基础功能](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%80)-%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD)<br/>
 1. [Adnc如何使用仓储(二)-工作单元](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%BA%8C)-%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83)<br/>
+1. [Adnc如何使用仓储(三)-CodeFirst](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%89)-CodeFirst)<br/>
 1. Adnc如何认证与鉴权(jwt)<br/>
 1. Adnc如何开发基本业务<br/>
 1. Adnc如何使用多级缓存(easycaching)<br/>
