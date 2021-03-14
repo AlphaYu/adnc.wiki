@@ -11,7 +11,7 @@
 > 如果采用DDD架构模式开发， 我们定义的实体必须直接继承或间接继承`AggregateRoot`类。<br/>
 > Adnc.Cust 是采用经典三层模式开发的,DDD架构模式请参考Adnc.Ord/Adnc.Whse。实现模式都一样。<br/>
 
-`EfEntity` 所有实体类的基类<br/>
+`EfEntity` 经典三层开发模式中所有实体类的基类<br/>
 `public abstract class EfBasicAuditEntity : EfEntity, IBasicAuditInfo`<br/>
 `public abstract class EfFullAuditEntity : EfEntity, IFullAuditInfo`<br/>
 
