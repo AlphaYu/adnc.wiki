@@ -9,9 +9,9 @@
 我们需要在`Adnc.Cus.Croe`工程下的`Entities`目录创建实体，如`Customer`。
 > 我们定义的实体必须直接继承或间接继承`EfEntity`类。
 
-`EfEntity` 所有实体类的基类
-`public abstract class EfBasicAuditEntity : EfEntity, IBasicAuditInfo`
-`public abstract class EfFullAuditEntity : EfEntity, IFullAuditInfo`
+`EfEntity` 所有实体类的基类<br/>
+`public abstract class EfBasicAuditEntity : EfEntity, IBasicAuditInfo`<br/>
+`public abstract class EfFullAuditEntity : EfEntity, IFullAuditInfo`<br/>
 
 ```csharp
 namespace Adnc.Cus.Core.Entities
