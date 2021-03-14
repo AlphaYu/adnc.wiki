@@ -1,5 +1,5 @@
-# <div align="center">![Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst](https://aspdotnetcore.net/wp-content/uploads/2020/12/adnc-homepage-logo-3.webp)</div>
-## 前言
+## <div align="center">![Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst](https://aspdotnetcore.net/wp-content/uploads/2020/12/adnc-homepage-logo-3.webp)</div>
+
 本文主要介绍在Adnc框架中实体如何映射到数据库，示例采用CodeFirst模式，当然你也可以使用DBFirst模式。
 本文所有操作都是在`Adnc.Cust`微服务中完成，其它微服务定义方式都一样。
 
