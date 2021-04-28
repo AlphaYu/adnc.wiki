@@ -21,6 +21,7 @@
 1. Adnc如何配置健康监测(aspnetcore.healthchecks)
 
 #### 其它
+1. [事务隔离级别-多版本并发控制(MVVC)-锁](https://aspdotnetcore.net/mysql-mvvc/)<br/>
 1. [mariadb基于GTID主从复制搭建](https://github.com/AlphaYu/Adnc/tree/master/doc/mariadb)<br/>
 1. [maxscale安装与配置](https://github.com/AlphaYu/Adnc/tree/master/doc/maxscale)<br/>
 1. [mycat安装与配置](https://github.com/AlphaYu/Adnc/tree/master/doc/mycat)<br/>
