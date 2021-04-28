@@ -143,8 +143,8 @@ if (env.IsProduction() || env.IsStaging())
 adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 |  服务名   | 描述  |key path|
 |  ----  | ----  |----|
-| Adnc.Infr.Gateway   | ocelot网关 |/adnc/production/gateway/appsettings|
-| Adnc.Infr.HealthCheckUI  | 健康监测UI|配置内容目前没有放在consul配置中心|
+| Adnc.Infra.Gateway   | ocelot网关 |/adnc/production/gateway/appsettings|
+| Adnc.Infra.HealthCheckUI  | 健康监测UI|配置内容目前没有放在consul配置中心|
 | Adnc.Usr.WebApi  | 用户中心服务|/adnc/production/usr/appsettings|
 | Adnc.Main.WebApi  | 运维中心服务|/adnc/production/maint/appsettings|
 | Adnc.Cus.WebApi  | 客户中心服务|/adnc/production/cus/appsettings |
@@ -233,8 +233,8 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 一个是`consul`节点，另一个是`skywalking`节点。<br/>
 >`Consul`节点修改ConsulUrl,换成你的地址<br/>
 >`SkyWalking`节点修改Servers,换成你的地址<br/>
-- 修改`Adnc.Infr.HealthCheckUI`的`appsettings.json`文件，将`172.16.0.4`替换成你服务器的ip即可。
-- 修改`Adnc.Infr.Gateway` config目录下的`ocelot.production.json`文件。
+- 修改`Adnc.Infra.HealthCheckUI`的`appsettings.json`文件，将`172.16.0.4`替换成你服务器的ip即可。
+- 修改`Adnc.Infra.Gateway` config目录下的`ocelot.production.json`文件。
 copy下面内容到`ocelot.production.json`中，不要用现有的配置，因为现有配置需要安装fabio，ocelot路由配置有好几种，以后再介绍，现在我们用直连consul的方式。
 ```json
 {
@@ -302,7 +302,7 @@ copy下面内容到`ocelot.production.json`中，不要用现有的配置，因�
 
 ## 发布/部署
 1. 在服务器上建`wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_health`、`adnc_usr`、`adnc_cus`、`adnc_maint`、`nginx` 6个子目录。
->依次发布`adnc.infr.gateway`、`adnc.infr.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
+>依次发布`adnc.infra.gateway`、`adnc.infra.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
 >部署模式：`框架依赖` <br/>
 2. 发布成功后分别上传到服务器各自对应目录里面。
 
@@ -420,7 +420,7 @@ docker run --name  adnc-cus-webapi-7030 -d -p 7030:80 --env DOCKER_LISTEN_HOSTAN
 
 - 进入`adnc_gateway`的目录，新建一个`Dockerfile`文件，内容如下
 ````
-#adnc.infr.gateway
+#adnc.infra.gateway
 #使用asp.net core 3.1作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
 #设置容器的工作目录为/app
@@ -432,7 +432,7 @@ ENV ASPNETCORE_ENVIRONMENT production
 ENV SKYWALKING__SERVICENAME=adnc-gateway
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 ENV TZ Asia/Shanghai
-ENTRYPOINT ["dotnet", "Adnc.Infr.Gateway.dll"]
+ENTRYPOINT ["dotnet", "Adnc.Infra.Gateway.dll"]
 ````
 - 在`adnc_gateway`目录下打包镜像文
 ```
@@ -452,11 +452,11 @@ docker run --name adnc-gateway-8888 -d -p 8888:80 -v /root/wwwroot/adnc_gateway/
 
 ---
 
-### Adnc.Infr.HealthCheckUI
+### Adnc.Infra.HealthCheckUI
 
 - 进入`adnc_health`的目录，新建一个`Dockerfile`文件，内容如下
 ````
-#adnc.infr.healthcheckui
+#adnc.infra.healthcheckui
 #使用asp.net core 3.1作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
 #设置容器的工作目录为/app
@@ -464,7 +464,7 @@ WORKDIR /app
 #COPY 文件
 COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
-ENTRYPOINT ["dotnet", "Adnc.Infr.HealthCheckUI.dll"]
+ENTRYPOINT ["dotnet", "Adnc.Infra.HealthCheckUI.dll"]
 ````
 - 在`adnc_health`目录下打包镜像文
 ```
