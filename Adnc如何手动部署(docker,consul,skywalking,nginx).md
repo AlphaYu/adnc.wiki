@@ -187,15 +187,14 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     "ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=aaaa;"
   },
   "Redis": {
-    "MaxRdSecond": 120,
-    "EnableLogging": false,
-    "LockMs": 5000,
+    "MaxRdSecond": 30,
+    "LockMs": 6000,
     "SleepMs": 300,
-    "dbconfig": {
-      "ConnectionStrings": [
-        "172.16.0.4:13379,password=football,defaultDatabase=0,poolsize=50,defaultDatabase=12,prefix="
-      ],
-      "ReadOnly": false
+    "AllowPenetration": false,
+    "SerializerName": "binary",
+    "EnableLogging": true,
+    "Dbconfig": {
+      "ConnectionString": "193.112.75.77:13379,password=football,defaultDatabase=1,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
     }
   },
   "MongoDb": {
@@ -215,7 +214,7 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
   "SSOAuthentication": false,
   "JWT": {
     "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
-    "Issuer": "172.16.0.4",
+    "Issuer": " SuperKitty",
     "ClockSkew": 1,
     "Audience": "",
     "RefreshTokenAudience": "alpha",
