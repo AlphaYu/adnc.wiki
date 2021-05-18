@@ -56,6 +56,15 @@ consul_server_1  0026bb2d-d2e8-5681-a3ad-ada57036e2e1  172.21.0.1:8300  follower
 docker run -d -p 8550:8500 --restart=always -v /data/consul/client1/config:/consul/config --network=adnc_consul --ip 172.21.0.4 --name=consul_client_1 consul:1.8.0 agent -node=consul_client_1   -client='0.0.0.0' -bind='172.21.0.4' -datacenter=adnc_dc -config-dir /consul/config -join=$JOIN_IP
 ```
 >client节点可以N多个，一般来说每台服务器上都需要部署一个client节点<br/>
+
+```
+# 将consul的4个容器连接到bridge网桥(docker默认的网络)
+docker network connect bridge consul_server_3
+docker network connect bridge consul_server_2
+docker network connect bridge consul_server_1
+docker network connect bridge consul_client_1
+```
+
 ##### consul集群安装完成，我们在浏览器输入`http://服务器IP:8510/ui/adnc_dc/nodes`,应该可以看到4个节点。如下图：
 ![consul集群](http://193.112.75.77/adncimages/20201102092055.png)
 
