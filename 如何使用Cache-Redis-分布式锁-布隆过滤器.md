@@ -6,7 +6,7 @@
 &ensp; &ensp; 微软官方已经有了`Microsoft.Extensions.Caching.Distributed.IDistributedCache`接口，并且有`StackExchange.Redis`的实现和官方自己redis实现。那为什么还要再封装一套出来呢，是不是多此一举呢？
 我们来看下IDistributedCache提供的方法签名，实际生产环境中满足不了需求。即便是直接使用，也可能需要再简单封装一次。
 另外我们在实际项目中，还会用到redis的其他数据类型。不管是使用StackExchange.Redis或者CSredis都需要再次封装。
-基于上面两者原因，`Adnc.Infra.Caching`基于StackExchange.Redis实现，来管理和使用cache、redis、distributedLocker，当然你也可以基于CSredis或者其它Redis的SDK来实现。
+基于上面两者原因，`Adnc.Infra.Caching`封装了StackExchange.Redis来管理和使用cache、redis、distributedLocker，当然你也可以封装CSredis或者其它Redis的SDK来实现。
 
 > `Adnc.Infra.Caching` 参考拷贝了`EasyCaching`很多代码，并删减了大量`EasyCaching`代码同时也在`EasyCaching`的基础上完善了很多核心功能。
 
