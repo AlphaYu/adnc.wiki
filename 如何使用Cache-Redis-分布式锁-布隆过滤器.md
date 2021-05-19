@@ -664,7 +664,7 @@ public class UserAppService : AbstractAppService, IUserAppService
 
 ## 其它布隆过滤器
 在上一节中我们看到还有一个accountFilter过滤器（BloomFilterAccount）,这个过滤器和cache没有关系。具体实现请参考源码，所有布隆过滤器的定义都一样。
-主要是用于登录时判断account是否存在。
+BloomFilterAccount用于登录时判断account是否存在。
 ```csharp
 namespace Adnc.Usr.Application.Services
 {
