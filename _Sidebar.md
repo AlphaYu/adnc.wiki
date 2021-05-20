@@ -11,7 +11,8 @@
 1. [Adnc如何使用仓储(三)-CodeFirst](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%89)-CodeFirst)<br/>
 1. Adnc如何认证与鉴权(jwt)<br/>
 1. Adnc如何开发基本业务<br/>
-1. Adnc如何使用多级缓存(easycaching)<br/>
+1. [Adnc如何动态分配雪花算法的WorkerId](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%8A%A8%E6%80%81%E5%88%86%E9%85%8D%E9%9B%AA%E8%8A%B1%E7%AE%97%E6%B3%95%E7%9A%84WorkerId)<br/>
+1. [Adnc如何使用Cache-Redis-分布式锁-布隆过滤器](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8Cache-Redis-%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81-%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8)<br/>
 1. Adnc如何调用其他微服务(refit,refitconsul)<br/>
 1. Adnc如何使用消息队列(rabbitmq)<br/>
 1. Adnc如何使用EventBus(Cap)<br/>
