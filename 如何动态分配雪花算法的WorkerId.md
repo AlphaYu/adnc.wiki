@@ -66,7 +66,7 @@ WorkerIdBitLength与SeqBitLength这两个参数我们可以在代码直接配置
 }
 ```
 ### 如何获取WorkerId
-如果是单体架构的系统，我们可以直接从配置文件获取WorkerId。但分布式或者微服务架构的系统需要从在项目启动的时候动态获取workerid。Adnc是预先生成好所有workerid并保存在redis的zset里面，value = workerid，socre = 时间戳。实例启动时从通过lua脚本从zset获取socre最小的value(workerid),并同时更新socre为当前时间戳。正常获取workerid后，会有一个定时服务每隔1分钟刷新当前workerid的score。<br/>
+如果是单体架构的系统，我们可以直接从配置文件获取WorkerId。但分布式或者微服务架构的系统需要在项目启动的时候动态获取workerid。Adnc是预先生成好所有workerid并保存在redis的zset里面，value = workerid，socre = 时间戳。实例启动时从通过lua脚本从zset获取socre最小的value(workerid),并同时更新socre为当前时间戳。正常获取workerid后，会有一个定时服务每隔1分钟刷新当前workerid的score。<br/>
 ```csharp
 namespace Adnc.Application.Shared.HostedServices
 {
