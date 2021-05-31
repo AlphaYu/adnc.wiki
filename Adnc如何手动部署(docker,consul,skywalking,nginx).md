@@ -3,62 +3,62 @@
 </div>
 
 ## 前言
-&ensp;&ensp;&ensp;&ensp;现在是容器的时代，不管是否基于微服务架构开发的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。<br/>
+&ensp;&ensp;&ensp;&ensp;现在是容器的时代，不管是否基于微服务架构开发的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`Adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。<br/>
 &ensp;&ensp;&ensp;&ensp;如何安装`mysql`、`redis`、`rabbitmq`、`mongogdb`请参考[如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)，里面有详细介绍。
 下面介绍如何安装`consul`,`skywalking`,`nginx`。<br/>
 ## 安装consul
 `consul`是微服务的中转中心(注册中心/配置中心)，最重要的组件。如果`consul`服务器挂了，系统也会奔溃。因为重要，所有我们必须要部署一个集群<br/>
 `consul`分为server节点与client节点，server节点负责存储数据；client节点负责注册、发现、读写配置、健康监测。<br/>
 如果直接在`linux`环境部署`consul`集群，配置很麻烦，使用`docker`虽简单了很多，但操作步骤还是很多的。
-```
+```bash
 #拉取镜像
 docker pull consul:1.8.0
 #自定义网络，自定义网络可以指定容器IP，这样服务器重启consul集群也可以正常运行。
 docker network create --driver bridge --subnet=172.21.0.0/16 --gateway=172.21.0.16 adnc_consul
 #启动容器consul_server_1
-docker run -d -p 8510:8500 --restart=always -v /root/data/consul/server1/data:/consul/data -v /root/data/consul/server1/config/:/consul/config --network=adnc_consul --ip 172.21.0.1 --privileged=true --name=consul_server_1 consul:1.8.0 agent -server -bootstrap-expect=3 -ui -node=consul_server_1 -client='0.0.0.0' -bind='172.21.0.1' -data-dir /consul/data -config-dir /consul/config -datacenter=adnc_dc
+docker run -d -p 8590:8500 --restart=always -v /root/data/consul/server1/data:/consul/data -v /root/data/consul/server1/config/:/consul/config --network=adnc_consul --ip 172.21.0.1 --privileged=true --name=consul_server_1 consul:1.8.0 agent -server -bootstrap-expect=3 -ui -node=consul_server_1 -client='0.0.0.0' -bind='172.21.0.1' -data-dir /consul/data -config-dir /consul/config -datacenter=adnc_dc
 ```
 >-d 后台运行<br/>
->-p 8510:8500 主机8510端口映射到容器8500端口。<br/>
+>-p 8590:8500 主机8590端口映射到容器8500端口。<br/>
 >-v 挂载文件，-v 参数可以出现多次，我们分别将data数据与config存放在主机。<br/>
 >-name=consul_server_1容器的名称，这里不要用重复的名称，要有一定规则。<br/>
 >-server 表示server节点<br/>
 >-bootstrap-expect=3：表示期望提供的SERVER节点数目，数目一达到，它就会被激活。我们设定是3个服务节点，部署consul集成server节点至少3个。<br/>
->-ui 开启ui界面，部署成功后我们可以通过`http://你的主机Ip:8510`，访问这个节点的ui界面。<br/>
+>-ui 开启ui界面，部署成功后我们可以通过`http://你的主机Ip:8590`，访问这个节点的ui界面。<br/>
 >-node=consul_server_1 节点名字，与容器名称一样，方便运维。 <br/>
 >-datacenter=adnc_dc 集群数据中心名称<br/>
-```
+```bash
 #为了让其他两个server节点加入集群，首先获取一下consul_server_1的IP地址。
 JOIN_IP="172.21.0.1"
 ```
-```
+```bash
 #启动容器consul_server_2并加入集群
 docker run -d -p 8520:8500 --restart=always -v /root/data/consul/server2/data:/consul/data -v /root/data/consul/server2/config/:/consul/config --network=adnc_consul --ip 172.21.0.2 --privileged=true --name=consul_server_2 consul:1.8.0 agent -server -ui -node=consul_server_2 -client='0.0.0.0' -bind='172.21.0.2' -datacenter=adnc_dc -data-dir /consul/data -config-dir /consul/config -join=$JOIN_IP
 ```
 >-join=$JOIN_IP `$JOIN_IP`是上面获取到的`consul_server_1`节点的ip,    `join`表示加入集群。<br/>
-```
+```bash
 #启动容器consul_server_3并加入集群
 docker run -d -p 8530:8500 --restart=always -v /root/data/consul/server3/data:/consul/data -v /root/data/consul/server3/config/:/consul/config --network=adnc_consul --ip 172.21.0.3 --privileged=true --name=consul_server_3 consul:1.8.0 agent -server -ui -node=consul_server_3 -client='0.0.0.0' -bind='172.21.0.3' -datacenter=adnc_dc -data-dir /consul/data -config-dir /consul/config -join=$JOIN_IP
 ```
-```
+```bash
 #验证2个server节点是否加入集群
 docker exec consul_server_1 consul operator raft list-peers
 ```
 显示信息如下，表示集群搭建成功。集群有3个server节点，`consul_server_1`是leader。
-```
+```bash
 Node             ID                                    Address          State     Voter  RaftProtocol
 consul_server_2  fc655a2d-556b-f6aa-1b17-d189da0081b4  172.21.0.2:8300  follower  true   3
 consul_server_3  3cc9fc4e-a65c-1666-ab4c-d6cb5cfefd8a  172.21.0.3:8300  leader    true   3
 consul_server_1  0026bb2d-d2e8-5681-a3ad-ada57036e2e1  172.21.0.1:8300  follower  false  3
 ```
-```
+```bash
 #启动容器consul_client_1并加入集群
 docker run -d -p 8550:8500 --restart=always -v /data/consul/client1/config:/consul/config --network=adnc_consul --ip 172.21.0.4 --name=consul_client_1 consul:1.8.0 agent -node=consul_client_1   -client='0.0.0.0' -bind='172.21.0.4' -datacenter=adnc_dc -config-dir /consul/config -join=$JOIN_IP
 ```
 >client节点可以N多个，一般来说每台服务器上都需要部署一个client节点<br/>
 
-```
-# 将consul的4个容器连接到bridge网桥(docker默认的网络)
+```bash
+# 将consul的4个容器连接到bridge网桥(docker默认的网络)。主要目的是联通两个网段，这样consul就能访问docker默认网段的实例。
 docker network connect bridge consul_server_3
 docker network connect bridge consul_server_2
 docker network connect bridge consul_server_1
@@ -77,51 +77,17 @@ skywalking需要安装三个软件`elasticsearch`，`skywalking-oap-server`，`s
 >`elasticsearch` 一个分布式、高扩展、高实时的搜索与数据分析存储引擎<br/>
 >`skywalking-oap-server` 可观测性分析平台,可以以从多种数据源接收数据，分析Tracing和Metrics<br/>
 >`skywalking-ui` UI界面<br/>
-我们通过`docker-compose` 安装,安装过程因为墙的原因，可能需要的时间比较长，耐心等待<br/>
-```
-#启动sw-compose.yml文件关联的3个容器
-docker-compose -f sw-compose.yml up -d
-```
-sw-compose.yml 
-```
-version: '3.3'
-services:
-  elasticsearch:
-    image: elasticsearch:6.8.0
-    container_name: skywalking-es
-    restart: always
-    ports:
-      - 9200:9200
-      - 9300:9300
-    environment:
-      discovery.type: single-node
-      TZ: Asia/Shanghai
-      ES_JAVA_OPTS: -Xms256m
-  oap:
-    image: apache/skywalking-oap-server:6.1.0
-    container_name: skywalking-oap
-    depends_on:
-      - elasticsearch
-    links:
-      - elasticsearch
-    restart: always
-    ports:
-      - 11800:11800
-      - 12800:12800
-    environment:
-      TZ: Asia/Shanghai
-  ui:
-    image: apache/skywalking-ui:6.1.0
-    container_name: skywalking-ui
-    depends_on:
-      - oap
-    links:
-      - oap
-    restart: always
-    ports:
-      - 18886:8080
-    environment:
-      collector.ribbon.listOfServers: oap:12800
+下面的安装方式没有安装ES,使用H2数据库存储数据，真实生产环境请安装ES版本。
+skywalking系列软件非常消耗内存，您的服务器配置内存需要大于4G。
+<br/>
+```bash
+#安装skywalking-oap-server
+docker pull apache/skywalking-oap-server:8.3.0-es6
+docker run --name oap -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 12800:12800 -p 11800:11800 --restart always -d apache/skywalking-oap-server:8.3.0-es6
+
+#安装skywalking-ui
+docker pull apache/skywalking-ui:8.3.0
+docker run --name skyapm-ui  -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 18886:8080 --restart always -d -e SW_OAP_ADDRESS=172.16.0.4:12800 apache/skywalking-ui:8.3.0
 ```
 `skywalking`安装完成，我们访问`http://服务器IP:18886/`,会出现登录页面,默认账号/密码 都是 admin 。
 到此为止，serverapi需要的软件都已经安装完成(除`nginx`，`ngnix`的安装会在部署前端的时候介绍)。<br/>
@@ -131,16 +97,16 @@ services:
 下面正式进入主题，配置与部署。微服务的第一次部署是比较繁琐的，很多事情要做，往后就简单方便了。<br/>
 
 ## 配置consul的Key/Value
->`adnc`会从`consul`读取`appsettings`的配置，并填充`configuration`对象。<br/>
+>`Adnc`会从`consul`读取`appsettings`的配置，并填充`configuration`对象。<br/>
 >`consul`任意节点配置的`key/value`都会自动同步到其他节点
-```
+```csharp
 //Program.cs
 if (env.IsProduction() || env.IsStaging())
 {
     var configuration = cb.Build();
-    //从consul配置中心读取配置
     var consulOption = configuration.GetSection("Consul").Get<ConsulConfig>();
-    cb.AddConsul(new[] { consulOption.ConsulUrl }, consulOption.ConsulKeyPath);
+    //从consul配置中心读取配置
+    cb.AddConsulConfiguration(consulOption, true);
 }
 ```
 - consul配置key/vaule配置有3种方法<br/>
@@ -149,7 +115,7 @@ if (env.IsProduction() || env.IsStaging())
 > 3、直接登录服务节点UI界面配置。<br/>
 
 我们采用第3种最简单的方式，直接登录UI界面，配置key/value。<br/>
-adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
+Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 |  服务名   | 描述  |key path|
 |  ----  | ----  |----|
 | Adnc.Infra.Gateway   | ocelot网关 |/adnc/production/gateway/appsettings|
@@ -160,97 +126,55 @@ adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 
 - 配置key`/adnc/production/gateway/appsettings`<br/>
 请将下面的内容copy到key的value中。
-```csharp
-//CorsHosts 这里配置你前端服务器nginx的IP。如果配错，javascript会存在不能跨域的问题。
-//
-{
-  "Logging": {
-    "LogLevel": {
-      "Default": "Error",
-      "Microsoft": "Error",
-      "Microsoft.Hosting.Lifetime": "Error"
-    }
-  },
-  "AllowedHosts": "*",
-  "CorsHosts": "http://你前端服务器的ip:端口"
-}
-```
-- 配置`/adnc/production/usr/appsettings`<br/>
->根据自己的实际情况修改`mysql`,`reids`,`MongoDb`,`RabbitMq`对应的信息。
->`/adnc/production/maint/appsettings`
->`/adnc/production/cus/appsettings`
->`/adnc/production/usr/appsettings`
->这3个key除了`mysql`数据库名字不同，其他信息一样<br/>
-请将下面的内容copy到key的value中。
-```csharp
-{
-  "Logging": {
-    "IncludeScopes": false,
-    "LogLevel": {
-      "Default": "Error",
-      "Microsoft": "Error",
-      "Microsoft.Hosting.Lifetime": "Error"
-    }
-  },
-  "Mysql": {
-    "ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=aaaa;"
-  },
-  "Redis": {
-    "MaxRdSecond": 30,
-    "LockMs": 6000,
-    "SleepMs": 300,
-    "AllowPenetration": false,
-    "SerializerName": "binary",
-    "EnableLogging": true,
-    "Dbconfig": {
-      "ConnectionString": "193.112.75.77:13379,password=football,defaultDatabase=1,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
-    }
-  },
-  "MongoDb": {
-    "ConnectionString": "mongodb://alpha:football@172.16.0.4:13017/logs?authSource=logs",
-    "CollectionNamingConvention": 2,
-    "PluralizeCollectionNames": true
-  },
-  "RabbitMq": {
-    "HostName": "172.16.0.4",
-    "VirtualHost": "vhost.adnc",
-    "Port": "13572",
-    "UserName": "adnc",
-    "Password": "aaaa"
-  },
-  "AllowedHosts": "*",
-  "CorsHosts": "http://localhost:5888",
-  "SSOAuthentication": false,
-  "JWT": {
-    "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
-    "Issuer": " SuperKitty",
-    "ClockSkew": 1,
-    "Audience": "",
-    "RefreshTokenAudience": "alpha",
-    "Expire": 6000,
-    "RefreshTokenExpire": 10080
-  }
-}
-```
-
----
-
-## 修改配置文件
-- 修改`appsetting.production.json`
->`appsetting.production.josn`的配置都很简单只有两个节点
-一个是`consul`节点，另一个是`skywalking`节点。<br/>
->`Consul`节点修改ConsulUrl,换成你的地址<br/>
->`SkyWalking`节点修改Servers,换成你的地址<br/>
-- 修改`Adnc.Infra.HealthCheckUI`的`appsettings.json`文件，将`172.16.0.4`替换成你服务器的ip即可。
-- 修改`Adnc.Infra.Gateway` config目录下的`ocelot.production.json`文件。
-copy下面内容到`ocelot.production.json`中，不要用现有的配置，因为现有配置需要安装fabio，ocelot路由配置有好几种，以后再介绍，现在我们用直连consul的方式。
 ```json
 {
+	"Logging": {
+		"LogLevel": {
+			"Default": "Information",
+			"Adnc": "Information",
+			"Microsoft": "Error",
+			"Microsoft.Hosting.Lifetime": "Error"
+		}
+	},
+	"AllowedHosts": "*",
+  //CorsHosts 这里配置你前端服务器nginx的IP。如果配错，javascript会存在不能跨域的问题。
+  //如果您部署在云服务器上，这个地址就是服务器的外网IP.
+	"CorsHosts": "http://193.112.75.77",
+	"SkyWalking": {
+		"ServiceName": "adnc-gateway",
+		"Namespace": "adnc",
+		"HeaderVersions": [
+			"sw8"
+		],
+		"Sampling": {
+			"SamplePer3Secs": -1,
+			"Percentage": -1.0,
+			"IgnorePaths": ["/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb", "http://**/appsettings", "/**/swagger.json"]
+		},
+		"Logging": {
+			"Level": "Error",
+			"FilePath": "logs\\skyapm-{Date}.log"
+		},
+		"Transport": {
+			"Interval": 3000,
+			"ProtocolVersion": "v8",
+			"QueueSize": 30000,
+			"BatchSize": 3000,
+			"gRPC": {
+				"Servers": "172.16.0.4:11800",
+				"Timeout": 10000,
+				"ConnectTimeout": 10000,
+				"ReportTimeout": 600000,
+				"Authentication": ""
+			}
+		}
+	},
   "GlobalConfiguration": {
-    "BaseUrl": "http://网关服务器IP:8888",
+    //172.16.0.4是我云服务的内网地址，改成你自己的。
+    "BaseUrl": "http://172.16.0.4:8888",
     "ServiceDiscoveryProvider": {
       "Scheme": "http",
-      "Host": "Consul服务器IP",
+      "Host": "172.16.0.4",
       "Port": 8550,
       "Type": "Consul"
     }
@@ -258,6 +182,10 @@ copy下面内容到`ocelot.production.json`中，不要用现有的配置，因�
   "Routes": [
     {
       "UpstreamPathTemplate": "/usr{everything}",
+    "UpstreamHeaderTransform": {
+      "From": "gateway",
+      "X-Forwarded-For": "{RemoteIpAddress}"
+    },
       "UpstreamHttpMethod": [
         "Get",
         "Put",
@@ -266,6 +194,9 @@ copy下面内容到`ocelot.production.json`中，不要用现有的配置，因�
       ],
       "DownstreamScheme": "http",
       "DownstreamPathTemplate": "/usr{everything}",
+    "DownstreamHeaderTransform": {
+      "X-Forwarded-For": "{RemoteIpAddress}"
+    },
       "ServiceName": "adnc.usr.webapi",
       "LoadBalancerOptions": {
         "Type": "RoundRobin"
@@ -303,25 +234,134 @@ copy下面内容到`ocelot.production.json`中，不要用现有的配置，因�
     }
   ]
 }
-
+```
+- 配置`/adnc/production/usr/appsettings`<br/>
+>根据自己的实际情况修改`mysql`,`reids`,`MongoDb`,`RabbitMq`对应的信息。
+>`/adnc/production/maint/appsettings`
+>`/adnc/production/cus/appsettings`
+>`/adnc/production/usr/appsettings`
+>这3个key除了`mysql`数据库名字不同，其他信息一样<br/>
+请将下面的内容copy到key的value中。
+```json
+{
+	"Logging": {
+		"IncludeScopes": false,
+		"LogLevel": {
+			"Default": "Error",
+			"Adnc": "Information",
+			"Microsoft": "Error",
+			"Microsoft.Hosting.Lifetime": "Error"
+		}
+	},
+	"Mysql": {
+		"ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
+	},
+	"Redis": {
+		"MaxRdSecond": 30,
+		"LockMs": 6000,
+		"SleepMs": 300,
+		"SerializerName": "binary",
+		"EnableLogging": true,
+		"PollyTimeoutSeconds": 11,
+		"PenetrationSetting": {
+			"Disable": false,
+			"BloomFilterSetting": {
+				"Name": "adnc:usr:bloomfilter:cachekeys",
+				"Capacity": 10000000,
+				"ErrorRate": 0.001
+			}
+		},
+		"Dbconfig": {
+			"ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=10,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
+		}
+	},
+	"MongoDb": {
+		"ConnectionString": "mongodb://alpha:xxxxx@172.16.0.4:13017/logs?authSource=logs",
+		"CollectionNamingConvention": 2,
+		"PluralizeCollectionNames": true
+	},
+	"RabbitMq": {
+		"HostName": "172.16.0.4",
+		"VirtualHost": "vhost.adnc",
+		"Port": "13572",
+		"UserName": "adnc",
+		"Password": "adnc.123"
+	},
+	"AllowedHosts": "*",
+	"CorsHosts": "http://localhost:5888",
+	"SSOAuthentication": false,
+	"JWT": {
+		"SymmetricSecurityKey": "alphadotnetcoresecurity2020",
+		"Issuer": "172.16.0.4",
+		"ClockSkew": 1,
+		"Audience": "",
+		"RefreshTokenAudience": "alpha",
+		"Expire": 6000,
+		"RefreshTokenExpire": 10080
+	},
+	"SkyWalking": {
+		"ServiceName": "adnc-usr-webapi",
+		"Namespace": "adnc",
+		"HeaderVersions": [
+			"sw8"
+		],
+		"Sampling": {
+			"SamplePer3Secs": -1,
+			"Percentage": -1.0,
+			"IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb","http://**/appsettings", "/**/swagger.json" ]
+		},
+		"Logging": {
+			"Level": "Error",
+			"FilePath": "logs\\skyapm-{Date}.log"
+		},
+		"Transport": {
+			"Interval": 3000,
+			"ProtocolVersion": "v8",
+			"QueueSize": 30000,
+			"BatchSize": 3000,
+			"gRPC": {
+				"Servers": "172.16.0.4:11800",
+				"Timeout": 10000,
+				"ConnectTimeout": 10000,
+				"ReportTimeout": 600000,
+				"Authentication": ""
+			}
+		}
+	}
+}
 ```
 
 ---
 
+## 修改配置文件
+- 修改`appsetting.production.json`
+>`appsetting.production.josn`的配置都很简单只有一个节点
+>`Consul`节点修改ConsulUrl,换成你的地址<br/>
+- 修改`Adnc.Infra.HealthCheckUI`的`appsettings.json`文件，将`172.16.0.4`替换成你服务器的ip即可。
+
+
 ## 发布/部署
-1. 在服务器上建`wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_health`、`adnc_usr`、`adnc_cus`、`adnc_maint`、`nginx` 6个子目录。
+1. 在服务器上建`/root/wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_health`、`adnc_usr`、`adnc_cus`、`adnc_maint`、`nginx` 6个子目录。
+```bash
+mkdir /root/wwwroot/adnc_gateway
+mkdir /root/wwwroot/adnc_health
+mkdir /root/wwwroot/adnc_usr
+mkdir /root/wwwroot/adnc_maint
+mkdir /root/wwwroot/adnc_cus
+mkdir /root/wwwroot/nginx
+```
 >依次发布`adnc.infra.gateway`、`adnc.infra.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
 >部署模式：`框架依赖` <br/>
-2. 发布成功后分别上传到服务器各自对应目录里面。
+2. 发布成功后分别上传到服务器各自对应目录里面(不包括前端)。
 
 ---
 
 ### Adnc.Usr.WebApi
 - 进入`adnc_usr`的目录，新建一个`Dockerfile`文件，内容如下
-```
+```bash
 #adnc.usr.webapi
-#使用asp.net core 3.1作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
+#使用asp.net 5作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -338,26 +378,25 @@ ENV TZ Asia/Shanghai
 ENTRYPOINT ["dotnet", "Adnc.Usr.WebApi.dll"]
 ```
 - 在`adnc_usr`目录下打包镜像文
-```
+```bash
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-usr-webapi .
 ```
-- 启动`adnc-usr-webapi`容器,容器监听`7010`端口
+- 启动`adnc-usr-webapi`容器
+```bash
+#容器正常启动后，会自动注册到consul。你可以启动多个容器。
+ docker run --name adnc-usr-webapi-01 -d adnc-usr-webapi
 ```
-#把172.16.0.4换成你自己的ip，172.16.0.4是我腾讯服务器的内网ip
-#容器正常启动后，会自动注册到consul
-docker run --name adnc-usr-webapi-7010 -d -p 7010:80 --env DOCKER_LISTEN_HOSTANDPORT=http://172.16.0.4:7010 adnc-usr-webapi
-```
-- 进入`consul`UI管理界面`http://consul服务器ip:8510`，查看是否注册成功。
+- 进入`consul`UI管理界面`http://consul服务器ip:8520`，查看是否注册成功。
 
 ---
 
 ### Adnc.Maint.WebApi
 - 进入`adnc_maint`的目录，新建一个`Dockerfile`文件，内容如下
-```
+```bash
 #adnc.maint.webapi
-#使用asp.net core 3.1作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
+#使用asp.net 5作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -374,26 +413,25 @@ ENV TZ Asia/Shanghai
 ENTRYPOINT ["dotnet", "Adnc.Maint.WebApi.dll"]
 ```
 - 在`adnc_maint`目录下打包镜像文
-```
+```bash
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-maint-webapi .
 ```
-- 启动`adnc-maint-webapi`容器,容器监听`7020`端口
+- 启动`adnc-maint-webapi`容器
+```bash
+#容器正常启动后，会自动注册到consul。你可以启动多个容器。
+docker run --name adnc-maint-webapi-01 -d adnc-maint-webapi
 ```
-#把172.16.0.4换成你自己的ip，172.16.0.4是我腾讯服务器的内网ip
-#容器正常启动后，会自动注册到consul
-docker run --name adnc-maint-webapi-7020 -d -p 7020:80 --env DOCKER_LISTEN_HOSTANDPORT=http://172.16.0.4:7020 adnc-maint-webapi
-```
-- 进入`consul`UI管理界面`http://consul服务器ip:8510`，查看是否注册成功。
+- 进入`consul`UI管理界面`http://consul服务器ip:8520`，查看是否注册成功。
 
 ---
 
 ### Adnc.Cus.WebApi
 - 进入`adnc_cus`的目录，新建一个`Dockerfile`文件，内容如下
-````
+````bash
 #adnc.cus.webpai
-#使用asp.net core 3.1作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
+#使用asp.net 5作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -410,27 +448,26 @@ ENV TZ Asia/Shanghai
 ENTRYPOINT ["dotnet", "Adnc.Cus.WebApi.dll"]
 ````
 - 在`adnc_cus`目录下打包镜像文
-```
+```bash
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-cus-webapi .
 ```
-- 启动`adnc-cus-webapi`容器,容器监听`7030`端口
-```
-#把172.16.0.4换成你自己的ip，172.16.0.4是我腾讯服务器的内网ip
+- 启动`adnc-cus-webapi`容器
+```bash
 #容器正常启动后，会自动注册到consul
-docker run --name  adnc-cus-webapi-7030 -d -p 7030:80 --env DOCKER_LISTEN_HOSTANDPORT=http://172.16.0.4:7030  adnc-cus-webapi 
+docker run --name adnc-cus-webapi-01 -d adnc-cus-webapi
 ```
-- 进入`consul`UI管理界面`http://consul服务器ip:8510`，查看是否注册成功。
+- 进入`consul`UI管理界面`http://consul服务器ip:8520`，查看是否注册成功。
 
 ---
 
 ### Adnc.Infr.Gateway
 
 - 进入`adnc_gateway`的目录，新建一个`Dockerfile`文件，内容如下
-````
+````bash
 #adnc.infra.gateway
-#使用asp.net core 3.1作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
+#使用asp.net 5作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -447,10 +484,10 @@ ENTRYPOINT ["dotnet", "Adnc.Infra.Gateway.dll"]
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-gateway .
 ```
-- 启动`adnc-gateway`容器,容器监听`8888`端口，并挂载`config`目录
-```
+- 启动`adnc-gateway`容器,容器监听`8888`端口。网关需要对外，所以需要暴露端口。
+```bash
 #启动网关
-docker run --name adnc-gateway-8888 -d -p 8888:80 -v /root/wwwroot/adnc_gateway/Config:/app/Config adnc-gateway
+docker run --name adnc-gateway-8888 -d -p 8888:80 adnc-gateway
 ```
 - 进入`gateway`首页`http://服务器ip:8888`，会显示`Hello Ocelot,production!`
 - 到了这一步，如果服务都成功部署，以下地址都可以通过网关正常路由到各自swagger首页。
@@ -463,10 +500,10 @@ docker run --name adnc-gateway-8888 -d -p 8888:80 -v /root/wwwroot/adnc_gateway/
 ### Adnc.Infra.HealthCheckUI
 
 - 进入`adnc_health`的目录，新建一个`Dockerfile`文件，内容如下
-````
+```bash
 #adnc.infra.healthcheckui
-#使用asp.net core 3.1作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/core/aspnet:3.1-buster-slim AS base
+#使用asp.net 5作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -480,7 +517,7 @@ ENTRYPOINT ["dotnet", "Adnc.Infra.HealthCheckUI.dll"]
 docker build -t adnc-health .
 ```
 - 启动`adnc-health`容器,容器监听`8666`端口
-```
+```bash
 docker run --name adnc-health -d -p 8666:80 adnc-health
 ```
 - 直接进入`HealthCheckUI`界面`http://服务器ip:8666/healthchecks-ui`，查看服务的健康状态。
@@ -491,7 +528,7 @@ docker run --name adnc-health -d -p 8666:80 adnc-health
 ### ClientApp
 >终于写到前端了，写到这里我都已经写了一整天。
 - 新建`/root/wwwroot/nginx/conf/nginx.conf`
-```
+```bash
 #nginx.conf
 #运行nginx的用户
 #user  nginx;
@@ -530,7 +567,7 @@ http {
 }
 ```
 - 新建`/root/wwwroot/nginx/conf.d/default.conf`
-```
+```bash
 #default.conf
 server {
     listen       80;
@@ -572,14 +609,14 @@ server {
 }
 ```
 - 部署nginx
-```
+```bash
 #拉取镜像文件
 docker pull nginx
 #启动nginx容器，容器监听80端口，并挂载nginx.conf文件,conf.d,log,data目录
 docker run --name nginx -p 80:80 -v /root/wwwroot/nginx/html:/usr/share/nginx/html -v /root/wwwroot/nginx/conf/nginx.conf:/etc/nginx/nginx.conf  -v /root/wwwroot/nginx/conf.d:/etc/nginx/conf.d -v /root/wwwroot/nginx/logs:/var/log/nginx -d nginx
 ```
 - 用visual code 打开 clientApp
-```
+```bash
 #编译完成后,打包后的文件在clientApp目录下dist目录里面
 npm run build:prod
 ```
