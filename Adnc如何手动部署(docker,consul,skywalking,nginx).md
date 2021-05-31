@@ -80,6 +80,7 @@ skywalking需要安装三个软件`elasticsearch`，`skywalking-oap-server`，`s
 下面的安装方式没有安装ES,使用H2数据库存储数据，真实生产环境请安装ES版本。
 skywalking系列软件非常消耗内存，您的服务器配置内存需要大于4G。
 <br/>
+
 ```bash
 #安装skywalking-oap-server
 docker pull apache/skywalking-oap-server:8.3.0-es6
