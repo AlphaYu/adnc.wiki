@@ -491,7 +491,7 @@ docker build -t adnc-gateway .
 docker run --name adnc-gateway-8888 -d -p 8888:80 adnc-gateway
 ```
 - 进入`gateway`首页`http://服务器ip:8888`，会显示`Hello Ocelot,production!`
-- 到了这一步，如果服务都成功部署，以下地址都可以通过网关正常路由到各自swagger首页。
+- 到了这一步，如果服务都成功部署，以下地址都可以通过网关正常路由到各自swagger首页。<br/>
 `http://服务器ip:8888/usr/index.html`<br/>
 `http://服务器ip:8888/maint/index.html`<br/>
 `http://服务器ip:8888/cus/index.html`
