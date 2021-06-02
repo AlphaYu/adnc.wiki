@@ -145,9 +145,9 @@ namespace Adnc.Cus.Core
 
 ## 实体是如何与数据库关联起来的呢？
 
-我们看`Adnc.Infr.EfCore`工程的`AdncDbContext`类的源码。
+我们看`Adnc.Infra.EfCore`工程的`AdncDbContext`类的源码。
 ```csharp
-namespace Adnc.Infr.EfCore
+namespace Adnc.Infra.EfCore
 {
     public class AdncDbContext : DbContext
     {
