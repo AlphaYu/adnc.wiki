@@ -682,7 +682,7 @@ namespace Adnc.Usr.Application.Services
             //这里用到了BloomFilterAccount这个过滤器
             //LoginAsync这个方法是Adnc目前唯一不需要登录就能访问的方法，当然正常情况下，直接通过查询数据库判断是没有问题的
             //如果一些别有用心的人，模拟数千并发，来调用这个方法，目前的数据库配置肯定扛不住。
-            //如果先通过布隆过滤器处理，数万并发过来，对redis来说都没有太多压力。
+            //如果先通过布隆过滤器处理，数千并发过来，对redis来说都没有太多压力。
             var exists = await _cacheService.BloomFilters.Accounts.ExistsAsync(inputDto.Account.ToLower());
             if(!exists)
                 return Problem(HttpStatusCode.BadRequest, "用户名或密码错误");
