@@ -65,7 +65,7 @@ docker network connect bridge consul_server_1
 docker network connect bridge consul_client_1
 ```
 
-##### consul集群安装完成，我们在浏览器输入`http://服务器IP:8510/ui/adnc_dc/nodes`,应该可以看到4个节点。如下图：
+##### consul集群安装完成，我们在浏览器输入`http://服务器IP:8590/ui/adnc_dc/nodes`,应该可以看到4个节点。如下图：
 ![consul集群](http://193.112.75.77/adncimages/20201102092055.png)
 
 ---
