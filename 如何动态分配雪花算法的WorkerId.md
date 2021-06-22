@@ -51,7 +51,7 @@ Yitter算法有3个参数需要配置
 | WorkerId | 机器Id，最重要参数，无默认值，必须 全局唯一，必须 <b>程序设定</b>。 |
 
 WorkerIdBitLength与SeqBitLength这两个参数我们可以在代码直接配置<br/>
-参考代码：https://github.com/AlphaYu/Adnc/blob/master/src/ServerApi/Infrastructures/Adnc.Infra.Common/Helper/IdGeneraterInternal/YitterSnowFlake.cs
+参考代码：https://github.com/AlphaYu/Adnc/blob/master/src/ServerApi/Infrastructures/Adnc.Infra.Helper/IdGeneraterInternal/YitterSnowFlake.cs
 ```csharp
  public class YitterSnowFlake
     {
