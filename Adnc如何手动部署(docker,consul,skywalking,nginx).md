@@ -28,7 +28,7 @@ docker run -d -p 8590:8500 --restart=always -v /root/data/consul/server1/data:/c
 >-node=consul_server_1 节点名字，与容器名称一样，方便运维。 <br/>
 >-datacenter=adnc_dc 集群数据中心名称<br/>
 ```bash
-#为了让其他两个server节点加入集群，首先获取一下consul_server_1的IP地址。
+#为了让其他两个server节点加入集群，首先保存一下consul_server_1的IP地址。
 JOIN_IP="172.21.0.1"
 ```
 ```bash
@@ -241,7 +241,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 >`/adnc/production/maint/appsettings`
 >`/adnc/production/cus/appsettings`
 >`/adnc/production/usr/appsettings`
->这3个key除了`mysql`数据库名字不同，其他信息一样<br/>
+>这3个key除了`mysql`数据库名字不同，以及redis连接串的defaultDatabase不一样，<br/>
 请将下面的内容copy到key的value中。
 ```json
 {
@@ -273,7 +273,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 			}
 		},
 		"Dbconfig": {
-			"ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=10,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
+			"ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=11,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
 		}
 	},
 	"MongoDb": {
