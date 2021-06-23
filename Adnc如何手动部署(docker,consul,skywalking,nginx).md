@@ -241,7 +241,10 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 >`/adnc/production/maint/appsettings`
 >`/adnc/production/cus/appsettings`
 >`/adnc/production/usr/appsettings`
->这3个key除了`mysql`数据库名字不同，以及redis连接串的defaultDatabase不一样，<br/>
+>注意：<br/>
+>a、mysql数据库名字不同。<br/>
+>b、redis连接串的defaultDatabase不同，每个服务可以设置不同db，也可以用同一个。<br/>
+>c、SkyWalking的ServiceName不同。<br/>
 请将下面的内容copy到key的value中。
 ```json
 {
