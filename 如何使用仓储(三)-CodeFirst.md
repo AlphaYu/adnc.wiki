@@ -12,7 +12,7 @@
 
 ## 如何映射
 ### 第一步，创建实体
-我们需要在`Adnc.Cus.Croe`工程下的`Entities`目录创建实体，如`Customer`。
+我们需要在`Adnc.Cus.Repository`工程下的`Entities`目录创建实体，如`Customer`(如果是DDD模式则是Adnc.Xxx.Domain工程)。
 > 如果采用经典三层模式开发，我们定义的实体必须直接继承或间接继承`EfEntity`类。<br/>
 > 如果采用DDD架构模式开发， 我们定义的实体必须直接继承或间接继承`AggregateRoot`或者`Entity`类。<br/>
 > Adnc.Cust 是采用经典三层模式开发的,DDD架构模式请参考Adnc.Ord/Adnc.Whse。实现模式都一样。<br/>
