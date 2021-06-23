@@ -240,7 +240,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 >根据自己的实际情况修改`mysql`,`reids`,`MongoDb`,`RabbitMq`对应的信息。
 >`/adnc/production/maint/appsettings`
 >`/adnc/production/cus/appsettings`
->`/adnc/production/usr/appsettings`
+>`/adnc/production/usr/appsettings`<br/>
 >注意：<br/>
 >a、mysql数据库名字不同。<br/>
 >b、redis连接串的defaultDatabase不同，每个服务可以设置不同db，也可以用同一个。<br/>
