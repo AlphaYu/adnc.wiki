@@ -77,7 +77,7 @@ namespace Adnc.Core.Shared.Entities.Config
         {
             var entityType = typeof(TEntity);
             //映射主键
-            builder.HasKey(x => x.Idji);
+            builder.HasKey(x => x.Id);
             builder.Property(x => x.Id).ValueGeneratedNever();  
             //如果实体实现了IConcurrency接口，映射RowVersion字段
             if (typeof(IConcurrency).IsAssignableFrom(entityType))
