@@ -137,6 +137,12 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 			"Microsoft.Hosting.Lifetime": "Error"
 		}
 	},
+  "ThreadPoolSettings": {
+    "MinThreads": 300,
+    "MinCompletionPortThreads": 300,
+    "MaxThreads": 32767,
+    "MaxCompletionPortThreads": 1000
+  },
 	"AllowedHosts": "*",
   //CorsHosts 这里配置你前端服务器nginx的IP。如果配错，javascript会存在不能跨域的问题。
   //如果您部署在云服务器上，这个地址就是服务器的外网IP.
