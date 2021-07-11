@@ -138,8 +138,8 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 		}
 	},
 	"ThreadPoolSettings": {
-		"MinThreads": 300,
-		"MinCompletionPortThreads": 300,
+		"MinThreads": 1000,
+		"MinCompletionPortThreads": 100,
 		"MaxThreads": 32767,
 		"MaxCompletionPortThreads": 1000
 	},
@@ -264,8 +264,8 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 		}
 	},
 	"ThreadPoolSettings": {
-		"MinThreads": 300,
-		"MinCompletionPortThreads": 300,
+		"MinThreads": 1000,
+		"MinCompletionPortThreads": 100,
 		"MaxThreads": 32767,
 		"MaxCompletionPortThreads": 1000
 	},
