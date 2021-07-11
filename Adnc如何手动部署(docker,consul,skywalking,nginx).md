@@ -263,6 +263,12 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 			"Microsoft.Hosting.Lifetime": "Error"
 		}
 	},
+	"ThreadPoolSettings": {
+		"MinThreads": 300,
+		"MinCompletionPortThreads": 300,
+		"MaxThreads": 32767,
+		"MaxCompletionPortThreads": 1000
+	},
 	"Mysql": {
 		"ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
 	},
