@@ -173,35 +173,43 @@ namespace Adnc.Infra.Repository
 ---
 
 ## 实体是如何与数据库关联起来的呢？
-
 我们看`Adnc.Infra.EfCore`工程的`AdncDbContext`类的源码。
 ```csharp
-namespace Adnc.Infra.EfCore
+namespace Adnc.Infra.EfCore.MySQL
 {
     public class AdncDbContext : DbContext
     {
-        private readonly UserContext _userContext;
+        private readonly IOperater _operater;
         private readonly IEntityInfo _entityInfo;
         private readonly UnitOfWorkStatus _unitOfWorkStatus;
 
-        public AdncDbContext([NotNull] DbContextOptions options
-        , UserContext userContext
         //注入IEntityInfo
-        , [NotNull] IEntityInfo entityInfo
-        , UnitOfWorkStatus unitOfWorkStatus)
+        public AdncDbContext([NotNull] DbContextOptions options, IOperater operater, [NotNull] IEntityInfo entityInfo, UnitOfWorkStatus unitOfWorkStatus)
             : base(options)
         {
+            _operater = operater;
+            _entityInfo = entityInfo;
+            _unitOfWorkStatus = unitOfWorkStatus;
+
+            //关闭DbContext默认事务
+            Database.AutoTransactionsEnabled = false;
+            //关闭查询跟踪
+            //ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //获取实体信息
+            modelBuilder.HasCharSet("utf8mb4 ");
+            
+            //这里
             var (Assembly, Types) = _entityInfo.GetEntitiesInfo();
+            
             //这里
             foreach (var entityType in Types)
             {
                 modelBuilder.Entity(entityType);
             }
+            
             //这里
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly);
 
