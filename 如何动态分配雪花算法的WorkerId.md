@@ -126,7 +126,7 @@ namespace Adnc.Application.Shared.HostedServices
     }
 }
 ```
-```chsarp
+```csharp
 namespace Adnc.Application.Shared.IdGeneraterWorkerNode
 {
     public class WorkerNode
