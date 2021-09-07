@@ -86,7 +86,7 @@ skywalking系列软件非常消耗内存，您的服务器配置内存需要大�
 docker pull apache/skywalking-oap-server:8.3.0-es6
 docker run --name oap -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 12800:12800 -p 11800:11800 --restart always -d apache/skywalking-oap-server:8.3.0-es6
 
-#安装skywalking-ui
+#安装skywalking-ui,SW_OAP_ADDRESS是上面安装的skywalking-oap-server的地址。
 docker pull apache/skywalking-ui:8.3.0
 docker run --name skyapm-ui  -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 18886:8080 --restart always -d -e SW_OAP_ADDRESS=172.16.0.4:12800 apache/skywalking-ui:8.3.0
 ```
