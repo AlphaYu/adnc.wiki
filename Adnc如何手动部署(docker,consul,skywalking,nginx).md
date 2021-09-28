@@ -366,10 +366,9 @@ mkdir /root/wwwroot/adnc_maint
 mkdir /root/wwwroot/adnc_cus
 mkdir /root/wwwroot/nginx
 ```
->VS发布配置**目标运行时**不要选择“可移植”，c。
 >依次发布`adnc.infra.gateway`、`adnc.infra.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
 >部署模式：`框架依赖` <br/>
->目标运行时：不要选择“可移植”，不要选择“可移植”。<br/>
+>目标运行时：不要选择“可移植”，要选择与服务器配套的运行时，如linux-x64。<br/>
 2. 发布成功后分别上传到服务器各自对应目录里面(不包括前端)。
 
 ---
