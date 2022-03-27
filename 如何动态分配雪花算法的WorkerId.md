@@ -125,7 +125,8 @@ namespace Adnc.Application.Shared.HostedServices
         }  
     }
 }
-
+```
+```csharp
 namespace Adnc.Application.Shared.IdGeneraterWorkerNode
 {
     public class WorkerNode
@@ -196,6 +197,7 @@ namespace Adnc.Application.Shared.IdGeneraterWorkerNode
             await _redisProvider.ZAddAsync(workerIdSortedSetCacheKey, new Dictionary<long, double> { { workerId, score } });
         }
     }
+}
 ```
 ### 如何调用Yitter
 ```csharp

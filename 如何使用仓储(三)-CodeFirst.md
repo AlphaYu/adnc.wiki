@@ -22,13 +22,15 @@
 `public abstract class EfFullAuditEntity : EfEntity, IFullAuditInfo`<br/>
 
 ```csharp
-namespace Adnc.Cus.Core.Entities
+namespace Adnc.Cus.Entities
 {
-    [Description("客户表")]
+    /// <summary>
+    /// 客户表
+    /// </summary>
     public class Customer : EfFullAuditEntity
     {
         public string Account { get; set; }
-  
+
         public string Nickname { get; set; }
 
         public string Realname { get; set; }
@@ -42,33 +44,30 @@ namespace Adnc.Cus.Core.Entities
 ### 第二步，定义映射关系
 在`Entities/Config`目录下创建映射关系类，如`CustomerConfig`。
 ```csharp
-namespace Adnc.Cus.Core.Entities.Config
+namespace Adnc.Cus.Entities.Config
 {
-    //EntityTypeConfiguration<TEntity>抽象类实现了IEntityTypeConfiguration<TEntity>接口
     public class CustomerConfig : EntityTypeConfiguration<Customer>
     {
-        //覆写Configure基类方法
         public override void Configure(EntityTypeBuilder<Customer> builder)
         {
-            //调用基类方法，映射公共接口字段
             base.Configure(builder);
 
             builder.HasOne(d => d.FinanceInfo).WithOne(p => p.Customer).HasForeignKey<CustomerFinance>(d => d.Id).OnDelete(DeleteBehavior.Cascade);
 
             builder.HasMany(d => d.TransactionLogs).WithOne().HasForeignKey(p => p.CustomerId).OnDelete(DeleteBehavior.Cascade);
 
-            builder.Property(x => x.Account).IsRequired().HasMaxLength(16);
+            builder.Property(x => x.Account).IsRequired().HasMaxLength(CustConsts.Account_MaxLength);
 
-            builder.Property(x => x.Nickname).IsRequired().HasMaxLength(16);
+            builder.Property(x => x.Nickname).IsRequired().HasMaxLength(CustConsts.Nickname_MaxLength);
 
-            builder.Property(x => x.Realname).IsRequired().HasMaxLength(16);
+            builder.Property(x => x.Realname).IsRequired().HasMaxLength(CustConsts.Realname_Maxlength);
         }
     }
 }
 ```
 很多示例中`CustomerConfig`是直接继承`IEntityTypeConfiguration<TEntity>`这个接口。我这里稍微封装了下。创建了一个`EntityTypeConfiguration<TEntity>`抽象类并实现了`IEntityTypeConfiguration<TEntity>`接口。然后我们实体关系映射类再继承这个抽象类。这样做主要是为了统一处理一些公共特性字段的映射。如软删除、并发列映射等等，代码如下。
 ```csharp
-namespace Adnc.Core.Shared.Entities.Config
+namespace Adnc.Infra.Entities.Config
 {
     public abstract class EntityTypeConfiguration<TEntity> : IEntityTypeConfiguration<TEntity>
        where TEntity : Entity
@@ -76,18 +75,19 @@ namespace Adnc.Core.Shared.Entities.Config
         public virtual void Configure(EntityTypeBuilder<TEntity> builder)
         {
             var entityType = typeof(TEntity);
-            //映射主键
+
             builder.HasKey(x => x.Id);
-            builder.Property(x => x.Id).ValueGeneratedNever();  
-            //如果实体实现了IConcurrency接口，映射RowVersion字段
+            builder.Property(x => x.Id).ValueGeneratedNever();
+
             if (typeof(IConcurrency).IsAssignableFrom(entityType))
             {
                 builder.Property("RowVersion").IsRequired().IsRowVersion().ValueGeneratedOnAddOrUpdate();
             }
-            //如果实体实现了ISoftDelete接口，映射IsDeleted字段
+
             if (typeof(ISoftDelete).IsAssignableFrom(entityType))
             {
-                builder.Property("IsDeleted").HasDefaultValue(false);
+                builder.Property("IsDeleted")
+                       .HasDefaultValue(false);
                 builder.HasQueryFilter(d => EF.Property<bool>(d, "IsDeleted") == false);
             }
         }
@@ -98,7 +98,7 @@ namespace Adnc.Core.Shared.Entities.Config
 在`Entities`创建一个`EntityInfo`类，并实现`IEntityInfo`接口。这个类每个工程只需要定义一个，是公用的。我的项目模板生成工具写好后，项目模板生成工具生成的项目会包含这个类。`GetEntitiesInfo()`方法就是在当前程序集中查找继承了`EfEntity`的类，并放入集合中。
 
 ```csharp
-namespace Adnc.Cus.Core.Entities
+namespace Adnc.Cus.Entities
 {
     public class EntityInfo : AbstractEntityInfo
     {
@@ -113,24 +113,53 @@ namespace Adnc.Cus.Core.Entities
 }
 ```
 ### 第四步，注入`EntityInfo`到容器
-我们在工程根目录下的`AdncCusCoreModule`注册类里面注册。我的项目模板生成工具写好后，项目模板生成工具生成的项目会包含这个类并且同时会注册`EntityInfo`和其它组件。
+我们在工程根目录下的`AdncCusRepositoryModule`注册类里面注册,调用基类方法：`base.Load(builder);`。
 ```csharp
-namespace Adnc.Cus.Core
+namespace Adnc.Cus.Repository
 {
-    public class AdncCusCoreModule : Module
+    /// <summary>
+    /// Autofac注册
+    /// </summary>
+    public sealed class AdncCusRepositoryModule : AdncRepositoryModule
     {
+        public AdncCusRepositoryModule() : base(typeof(AdncCusRepositoryModule))
+        {
+        }
+
         /// <summary>
-        /// Autofac注册
+        /// 注册
         /// </summary>
         /// <param name="builder"></param>
         protected override void Load(ContainerBuilder builder)
         {
-            //注册其它组件
-            //todo
+            base.Load(builder);
+        }
+    }
+}
+```
+```csharp
+// Adnc.Infra.Repository是基础架构层，不需要修改代码。
+namespace Adnc.Infra.Repository
+{
+    /// <summary>
+    /// Autofac注册
+    /// </summary>
+    public abstract class AdncRepositoryModule : Autofac.Module
+    {
+        private readonly Assembly _assemblieToScan;
+
+        protected AdncRepositoryModule(Type modelType)
+        {
+            _assemblieToScan = modelType.Assembly;
+        }
+
+        protected override void Load(ContainerBuilder builder)
+        {
             //注册EntityInfo
-            builder.RegisterType<EntityInfo>().As<IEntityInfo>().InstancePerLifetimeScope();
-            //注册其它组件
-            //todo
+            builder.RegisterAssemblyTypes(_assemblieToScan)
+                   .Where(t => t.IsAssignableTo<IEntityInfo>() && !t.IsAbstract)
+                   .AsImplementedInterfaces()
+                   .InstancePerLifetimeScope();
         }
     }
 }
@@ -144,35 +173,43 @@ namespace Adnc.Cus.Core
 ---
 
 ## 实体是如何与数据库关联起来的呢？
-
-我们看`Adnc.Infra.EfCore`工程的`AdncDbContext`类的源码。
+我们看`Adnc.Infra.EfCore.MySQL`工程的`AdncDbContext`类的源码。
 ```csharp
-namespace Adnc.Infra.EfCore
+namespace Adnc.Infra.EfCore.MySQL
 {
     public class AdncDbContext : DbContext
     {
-        private readonly UserContext _userContext;
+        private readonly IOperater _operater;
         private readonly IEntityInfo _entityInfo;
         private readonly UnitOfWorkStatus _unitOfWorkStatus;
 
-        public AdncDbContext([NotNull] DbContextOptions options
-        , UserContext userContext
         //注入IEntityInfo
-        , [NotNull] IEntityInfo entityInfo
-        , UnitOfWorkStatus unitOfWorkStatus)
+        public AdncDbContext([NotNull] DbContextOptions options, IOperater operater, [NotNull] IEntityInfo entityInfo, UnitOfWorkStatus unitOfWorkStatus)
             : base(options)
         {
+            _operater = operater;
+            _entityInfo = entityInfo;
+            _unitOfWorkStatus = unitOfWorkStatus;
+
+            //关闭DbContext默认事务
+            Database.AutoTransactionsEnabled = false;
+            //关闭查询跟踪
+            //ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //获取实体信息
+            modelBuilder.HasCharSet("utf8mb4 ");
+            
+            //这里
             var (Assembly, Types) = _entityInfo.GetEntitiesInfo();
+            
             //这里
             foreach (var entityType in Types)
             {
                 modelBuilder.Entity(entityType);
             }
+            
             //这里
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly);
 

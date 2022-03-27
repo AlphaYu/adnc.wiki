@@ -86,7 +86,7 @@ skywalking系列软件非常消耗内存，您的服务器配置内存需要大�
 docker pull apache/skywalking-oap-server:8.3.0-es6
 docker run --name oap -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 12800:12800 -p 11800:11800 --restart always -d apache/skywalking-oap-server:8.3.0-es6
 
-#安装skywalking-ui
+#安装skywalking-ui,SW_OAP_ADDRESS是上面安装的skywalking-oap-server的地址。
 docker pull apache/skywalking-ui:8.3.0
 docker run --name skyapm-ui  -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 18886:8080 --restart always -d -e SW_OAP_ADDRESS=172.16.0.4:12800 apache/skywalking-ui:8.3.0
 ```
@@ -136,6 +136,12 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 			"Microsoft": "Error",
 			"Microsoft.Hosting.Lifetime": "Error"
 		}
+	},
+	"ThreadPoolSettings": {
+		"MinThreads": 1000,
+		"MinCompletionPortThreads": 100,
+		"MaxThreads": 32767,
+		"MaxCompletionPortThreads": 1000
 	},
 	"AllowedHosts": "*",
   //CorsHosts 这里配置你前端服务器nginx的IP。如果配错，javascript会存在不能跨域的问题。
@@ -257,6 +263,12 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 			"Microsoft.Hosting.Lifetime": "Error"
 		}
 	},
+	"ThreadPoolSettings": {
+		"MinThreads": 1000,
+		"MinCompletionPortThreads": 100,
+		"MaxThreads": 32767,
+		"MaxCompletionPortThreads": 1000
+	},
 	"Mysql": {
 		"ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
 	},
@@ -356,6 +368,7 @@ mkdir /root/wwwroot/nginx
 ```
 >依次发布`adnc.infra.gateway`、`adnc.infra.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
 >部署模式：`框架依赖` <br/>
+>目标运行时：不要选择“可移植”，要选择与服务器配套的运行时，如linux-x64。<br/>
 2. 发布成功后分别上传到服务器各自对应目录里面(不包括前端)。
 
 ---
