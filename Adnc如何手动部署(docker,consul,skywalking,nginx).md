@@ -1,5 +1,5 @@
 <div align="center">
-<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架" title="Adnc是一个微服务开发框架"><img src="https://aspdotnetcore.net/wp-content/uploads/2020/12/adnc-homepage-logo-3.webp"/></a>
+<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架" title="Adnc是一个微服务开发框架"><img src="https://aspdotnetcore.net/cropped-adnc-logo-3-1-png/"/></a>
 </div>
 
 ## 前言
@@ -364,8 +364,8 @@ mkdir /root/wwwroot/nginx
 - 进入`adnc_usr`的目录，新建一个`Dockerfile`文件，内容如下
 ```bash
 #adnc.usr.webapi
-#使用asp.net 5作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
+#使用asp.net 6作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -399,8 +399,8 @@ docker build -t adnc-usr-webapi .
 - 进入`adnc_maint`的目录，新建一个`Dockerfile`文件，内容如下
 ```bash
 #adnc.maint.webapi
-#使用asp.net 5作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
+#使用asp.net 6作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -434,8 +434,8 @@ docker run --name adnc-maint-webapi-01 -d adnc-maint-webapi
 - 进入`adnc_cus`的目录，新建一个`Dockerfile`文件，内容如下
 ````bash
 #adnc.cus.webpai
-#使用asp.net 5作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
+#使用asp.net 6作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -470,8 +470,8 @@ docker run --name adnc-cus-webapi-01 -d adnc-cus-webapi
 - 进入`adnc_gateway`的目录，新建一个`Dockerfile`文件，内容如下
 ````bash
 #adnc.infra.gateway
-#使用asp.net 5作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
+#使用asp.net 6作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
@@ -506,8 +506,8 @@ docker run --name adnc-gateway-8888 -d -p 8888:80 adnc-gateway
 - 进入`adnc_health`的目录，新建一个`Dockerfile`文件，内容如下
 ```bash
 #adnc.infra.healthcheckui
-#使用asp.net 5作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/aspnet:5.0 AS base
+#使用asp.net 6作为基础镜像，起一个别名为base
+FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
 WORKDIR /app
 #COPY 文件
