@@ -3,12 +3,13 @@
 </div>
 
 ## 前言
-&ensp; &ensp; 本文主要介绍在`ADNC`仓储中如何撸SQL。当遇到复杂查询、多表查询、大批量写操作或者其他原因时，使用EFCore原生方法去做，不一定是好的实现。
+&ensp; &ensp; 本文主要介绍在`ADNC`仓储中如何撸SQL。当遇到复杂查询、多表查询、大批量写操作或者其他原因时，勉强使用EFCore原生方法去做，不一定是好的实现。
 国产ORM中的优秀者`SqlSugar`,`FreeSql`都提供直接撸SQL操作ADO的功能，也就是说生产环境中撸SQL是避免不了的。
 
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%80)-%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD" title="如何使用仓储(一)-基础功能">如何使用仓储(一)-基础功能</a>
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%BA%8C)-%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83" title="如何使用仓储(二)-工作单元">如何使用仓储(二)-工作单元</a>
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%89)-CodeFirst" title="如何使用仓储(三)-CodeFirst">如何使用仓储(三)-CodeFirst</a>
+- <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E5%9B%9B)-%E6%92%B8SQL" title="如何使用仓储(四)-撸SQL">如何使用仓储(四)-撸SQL</a>
 
 ## EFCore仓储中撸SQL
 我们来看下EFCore仓储接口中与SQL有关的二个方法和一个属性，代码片段如下：
@@ -82,7 +83,7 @@ FormattableString formatSql2 = $"update Customer set nickname={newNickName} wher
 rows = await _customerRsp.ExecuteSqlInterpolatedAsync(formatSql2);
 ```
 ## 直接使用Dapper
-> 非常没有办法了，否则尽量不要直接使用Dapper。
+> 除非没有办法了，否则尽量不要直接使用Dapper仓储。当然直接使用Dapper仓储可以操作Dapper支持的任意数据库，非常灵活。
 ```csharp
 public class xxxAppService
 {
