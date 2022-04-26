@@ -4,7 +4,7 @@
 
 ## 前言
 &ensp; &ensp; 本文主要介绍在`ADNC`仓储中如何撸SQL。当遇到复杂查询、多表查询、大批量写操作或者其他原因时，勉强使用EFCore原生方法去做，不一定是好的实现。
-国产ORM中的优秀者`SqlSugar`,`FreeSql`都提供直接撸SQL操作ADO的功能，也就是说生产环境中撸SQL是避免不了的。
+国产ORM中的优秀者`SqlSugar`,`FreeSql`都提供直接操作ADO执行SQL的功能，也就是说生产环境中撸SQL是避免不了的。
 
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%80)-%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD" title="如何使用仓储(一)-基础功能">如何使用仓储(一)-基础功能</a>
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%BA%8C)-%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83" title="如何使用仓储(二)-工作单元">如何使用仓储(二)-工作单元</a>
@@ -35,11 +35,11 @@ where TEntity : EfEntity
 ```
 再看下如何实现的
 - `AdoQuerier`   
-实现类在构造函数注入IAdoQuerierRepository接口，在设置数据库连接后在赋值给该对象，ADNC中实现了该接口的只有adnc.infra.dapper工程中DapperRepository类。我们可以去看下IAdoQuerierRepository的定义，几乎包含了Dapper所有查询方法。也就是说我们在EFCore仓储中可以通过AdoQuerier属性调用Dapper所有的查询方法。
+实现类在构造函数注入IAdoQuerierRepository接口，设置数据库连接后再赋值给该对象，ADNC中实现了该接口的只有adnc.infra.dapper工程中DapperRepository类。我们可以去看下IAdoQuerierRepository的定义，几乎包含了Dapper所有查询方法。也就是说我们在EFCore仓储中可以通过AdoQuerier属性调用Dapper所有的查询方法。
 - `ExecuteSqlInterpolatedAsync`
-直接调用EF原生方法DbContext.Database.ExecuteSqlInterpolatedAsync()执行写操作的Sql，该方法可以避免SQL注入的问题，尽量用该方法。
+直接调用EF原生方法DbContext.Database.ExecuteSqlInterpolatedAsync()执行Sql(写操作)，该方法可以避免SQL注入的问题，尽量用该方法。
 - `ExecuteSqlRawAsync`
-直接调用EF原生方法DbContext.Database.ExecuteSqlRawAsync()执行写操作的Sql。
+直接调用EF原生方法DbContext.Database.ExecuteSqlRawAsync()执行Sql(写操作)。
 ```csharp
 public sealed class EfRepository<TEntity> : AbstractEfBaseRepository<AdncDbContext, TEntity>, IEfRepository<TEntity>
     where TEntity : EfEntity, new()
@@ -82,8 +82,8 @@ var newNickName = "test8888";
 FormattableString formatSql2 = $"update Customer set nickname={newNickName} where id={id}";
 rows = await _customerRsp.ExecuteSqlInterpolatedAsync(formatSql2);
 ```
-## 直接使用Dapper
-> 除非没有办法了，否则尽量不要直接使用Dapper仓储。当然直接使用Dapper仓储可以操作Dapper支持的任意数据库，非常灵活。
+## 直接使用Dapper仓储
+> 除非没有办法了，否则尽量不要直接使用Dapper仓储。当然直接使用Dapper仓储可以操作它支持的任意数据库，非常灵活。
 ```csharp
 public class xxxAppService
 {
