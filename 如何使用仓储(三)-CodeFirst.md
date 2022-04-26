@@ -1,9 +1,9 @@
 <div align="center">
-<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst" title="Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst"><img src="https://aspdotnetcore.net/wp-content/uploads/2020/12/adnc-homepage-logo-3.webp"/></a>
+<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst" title="Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst"><img src="https://aspdotnetcore.net/cropped-adnc-logo-3-1-png"/></a>
 </div>
 
 ## 前言
-&ensp; &ensp; 本文主要介绍在Adnc框架中实体如何映射到数据库，示例采用CodeFirst模式，当然你也可以使用DBFirst模式。
+&ensp; &ensp; 本文主要介绍在`ADNC`框架中实体如何映射到数据库，示例采用CodeFirst模式，当然你也可以使用DBFirst模式。
 本文所有操作都是在`Adnc.Cust`微服务中完成，其它微服务定义方式都一样。
 
 - <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%80)-%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD" title="如何使用仓储(一)-基础功能">如何使用仓储(一)-基础功能</a>
@@ -14,13 +14,21 @@
 ### 第一步，创建实体
 我们需要在`Adnc.Cus.Repository`工程下的`Entities`目录创建实体，如`Customer`(如果是DDD模式则是Adnc.Xxx.Domain工程)。
 > 如果采用经典三层模式开发，我们定义的实体必须直接继承或间接继承`EfEntity`类。<br/>
-> 如果采用DDD架构模式开发， 我们定义的实体必须直接继承或间接继承`AggregateRoot`或者`DomainEntity`类或者ValueObject类。<br/>
-> Adnc.Cust 是采用经典三层模式开发的,DDD架构模式请参考Adnc.Ord/Adnc.Whse。实现模式都一样。<br/>
+> 如果采用DDD架构模式开发， 我们定义的实体必须直接继承或间接继承`AggregateRoot`或者`DomainEntity`。<br/>
+> Adnc.Cust 是采用经典三层模式开发的，DDD架构模式请参考Adnc.Ord/Adnc.Whse。实现模式都一样。<br/>
 
-`EfEntity` 经典三层开发模式中所有实体类的基类<br/>
-`public abstract class EfBasicAuditEntity : EfEntity, IBasicAuditInfo`<br/>
-`public abstract class EfFullAuditEntity : EfEntity, IFullAuditInfo`<br/>
-
+`EfEntity` 经典三层开发模式中所有实体类的基类 
+```csharp
+//重要派生类
+public abstract class EfBasicAuditEntity : EfEntity, IBasicAuditInfo
+{
+}
+//重要派生类
+public abstract class EfFullAuditEntity : EfEntity, IFullAuditInfo
+{
+}
+```
+创建一个实体类完整代码如下：
 ```csharp
 namespace Adnc.Cus.Entities
 {
@@ -42,7 +50,9 @@ namespace Adnc.Cus.Entities
 }
 ```
 ### 第二步，定义映射关系
-在`Entities/Config`目录下创建映射关系类，如`CustomerConfig`。
+在`Entities/Config`目录下创建映射关系类，如`CustomerConfig`  
+> 通过`fluentapi`创建映射关系。
+
 ```csharp
 namespace Adnc.Cus.Entities.Config
 {
@@ -67,100 +77,71 @@ namespace Adnc.Cus.Entities.Config
 ```
 很多示例中`CustomerConfig`是直接继承`IEntityTypeConfiguration<TEntity>`这个接口。我这里稍微封装了下。创建了一个`EntityTypeConfiguration<TEntity>`抽象类并实现了`IEntityTypeConfiguration<TEntity>`接口。然后我们实体关系映射类再继承这个抽象类。这样做主要是为了统一处理一些公共特性字段的映射。如软删除、并发列映射等等，代码如下。
 ```csharp
-namespace Adnc.Infra.Entities.Config
+public abstract class EntityTypeConfiguration<TEntity> : IEntityTypeConfiguration<TEntity>
+   where TEntity : Entity
 {
-    public abstract class EntityTypeConfiguration<TEntity> : IEntityTypeConfiguration<TEntity>
-       where TEntity : Entity
+    public virtual void Configure(EntityTypeBuilder<TEntity> builder)
     {
-        public virtual void Configure(EntityTypeBuilder<TEntity> builder)
+        var entityType = typeof(TEntity);
+        ConfigureKey(builder, entityType);
+        ConfigureConcurrency(builder, entityType);
+        ConfigureQueryFilter(builder, entityType);
+    }
+
+    protected virtual void ConfigureKey(EntityTypeBuilder<TEntity> builder, Type entityType)
+    {
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnOrder(1).ValueGeneratedNever();
+    }
+
+    protected virtual void ConfigureConcurrency(EntityTypeBuilder<TEntity> builder, Type entityType)
+    {
+        if (typeof(IConcurrency).IsAssignableFrom(entityType))
+            builder.Property("RowVersion").IsRequired().IsRowVersion().ValueGeneratedOnAddOrUpdate();
+    }
+
+    protected virtual void ConfigureQueryFilter(EntityTypeBuilder<TEntity> builder, Type entityType)
+    {
+        if (typeof(ISoftDelete).IsAssignableFrom(entityType))
         {
-            var entityType = typeof(TEntity);
-
-            builder.HasKey(x => x.Id);
-            builder.Property(x => x.Id).ValueGeneratedNever();
-
-            if (typeof(IConcurrency).IsAssignableFrom(entityType))
-            {
-                builder.Property("RowVersion").IsRequired().IsRowVersion().ValueGeneratedOnAddOrUpdate();
-            }
-
-            if (typeof(ISoftDelete).IsAssignableFrom(entityType))
-            {
-                builder.Property("IsDeleted")
-                       .HasDefaultValue(false);
-                builder.HasQueryFilter(d => EF.Property<bool>(d, "IsDeleted") == false);
-            }
+            builder.Property("IsDeleted")
+                       .HasDefaultValue(false)
+                       .HasColumnOrder(2);
+            builder.HasQueryFilter(d => !EF.Property<bool>(d, "IsDeleted"));
         }
     }
 }
 ```
 ### 第三步，创建EntityInfo类
-在`Entities`创建一个`EntityInfo`类，并实现`IEntityInfo`接口。这个类每个工程只需要定义一个，是公用的。我的项目模板生成工具写好后，项目模板生成工具生成的项目会包含这个类。`GetEntitiesInfo()`方法就是在当前程序集中查找继承了`EfEntity`的类，并放入集合中。
+在`Entities`创建一个`EntityInfo`类，并实现`IEntityInfo`接口。这个类每个工程只需要定义一个，是公用的。我的项目模板生成工具写好后，项目模板生成工具生成的项目会包含这个类。`GetEntitiesTypeInfo()`方法就是在当前程序集中查找继承了`EfEntity`的类，并放入集合中。
 
 ```csharp
 namespace Adnc.Cus.Entities
 {
     public class EntityInfo : AbstractEntityInfo
     {
-        public override (Assembly Assembly, IEnumerable<Type> Types) GetEntitiesInfo()
+        public override IEnumerable<EntityTypeInfo> GetEntitiesTypeInfo()
         {
-            var assembly = this.GetType().Assembly;
-            var entityTypes = base.GetEntityTypes(assembly);
-
-            return (assembly, entityTypes);
+            return base.GetEntityTypes(this.GetType().Assembly).Select(x => new EntityTypeInfo() { Type = x, DataSeeding = default });
         }
     }
 }
 ```
-### 第四步，注入`EntityInfo`到容器
-我们在工程根目录下的`AdncCusRepositoryModule`注册类里面注册,调用基类方法：`base.Load(builder);`。
+### 第四步，注入`EntityInfo`到容器，`services.AddEfCoreContextWithRepositories()`扩展方法中会统一注册。
 ```csharp
-namespace Adnc.Cus.Repository
+public abstract class AbstractApplicationDependencyRegistrar : IDependencyRegistrar
 {
-    /// <summary>
-    /// Autofac注册
-    /// </summary>
-    public sealed class AdncCusRepositoryModule : AdncRepositoryModule
+    protected virtual void AddEfCoreContextWithRepositories(Action<IServiceCollection> action = null)
     {
-        public AdncCusRepositoryModule() : base(typeof(AdncCusRepositoryModule))
-        {
-        }
+        action?.Invoke(Services);
 
-        /// <summary>
-        /// 注册
-        /// </summary>
-        /// <param name="builder"></param>
-        protected override void Load(ContainerBuilder builder)
-        {
-            base.Load(builder);
-        }
-    }
-}
-```
-```csharp
-// Adnc.Infra.Repository是基础架构层，不需要修改代码。
-namespace Adnc.Infra.Repository
-{
-    /// <summary>
-    /// Autofac注册
-    /// </summary>
-    public abstract class AdncRepositoryModule : Autofac.Module
-    {
-        private readonly Assembly _assemblieToScan;
-
-        protected AdncRepositoryModule(Type modelType)
-        {
-            _assemblieToScan = modelType.Assembly;
-        }
-
-        protected override void Load(ContainerBuilder builder)
-        {
-            //注册EntityInfo
-            builder.RegisterAssemblyTypes(_assemblieToScan)
-                   .Where(t => t.IsAssignableTo<IEntityInfo>() && !t.IsAbstract)
-                   .AsImplementedInterfaces()
-                   .InstancePerLifetimeScope();
-        }
+        var serviceType = typeof(IEntityInfo);
+        var implType = RepositoryOrDomainAssembly.ExportedTypes.FirstOrDefault(type => type.IsAssignableTo(serviceType) && type.IsNotAbstractClass(true));
+        if (implType is null)
+            throw new NullReferenceException(nameof(IEntityInfo));
+        else
+            Services.AddSingleton(serviceType, implType);
+        //注册其他服务
     }
 }
 ```
@@ -179,41 +160,60 @@ namespace Adnc.Infra.EfCore.MySQL
 {
     public class AdncDbContext : DbContext
     {
-        private readonly IOperater _operater;
+        private readonly Operater _operater;
         private readonly IEntityInfo _entityInfo;
         private readonly UnitOfWorkStatus _unitOfWorkStatus;
 
-        //注入IEntityInfo
-        public AdncDbContext([NotNull] DbContextOptions options, IOperater operater, [NotNull] IEntityInfo entityInfo, UnitOfWorkStatus unitOfWorkStatus)
+        //构造函数注入IEntityInfo接口
+        public AdncDbContext([NotNull] DbContextOptions options, Operater operater,IEntityInfo entityInfo, UnitOfWorkStatus unitOfWorkStatus)
             : base(options)
         {
             _operater = operater;
             _entityInfo = entityInfo;
             _unitOfWorkStatus = unitOfWorkStatus;
-
-            //关闭DbContext默认事务
             Database.AutoTransactionsEnabled = false;
-            //关闭查询跟踪
-            //ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.HasCharSet("utf8mb4 ");
-            
-            //这里
-            var (Assembly, Types) = _entityInfo.GetEntitiesInfo();
-            
-            //这里
-            foreach (var entityType in Types)
+            //添加实体到模型上下文
+            var entityInfos = _entityInfo.GetEntitiesTypeInfo().ToList();
+            Guard.Checker.NotNullOrAny(entityInfos, nameof(entityInfos));
+            foreach (var info in entityInfos)
             {
-                modelBuilder.Entity(entityType);
+                if (info.DataSeeding.IsNullOrEmpty())
+                    modelBuilder.Entity(info.Type);
+                else
+                    modelBuilder.Entity(info.Type).HasData(info.DataSeeding);
             }
             
-            //这里
-            modelBuilder.ApplyConfigurationsFromAssembly(Assembly);
+            //从程序集加载fuluentapi加载配置文件
+            var assembly = entityInfos.FirstOrDefault().Type.Assembly;
+            modelBuilder.ApplyConfigurationsFromAssembly(assembly);
 
-            base.OnModelCreating(modelBuilder);
+            //这里做两件事情
+            //1、统一把表名，列名转换成小写。
+            //2、读取实体的注释<Summary>部分填充Comment
+            var types = entityInfos.Select(x => x.Type);
+            var entityTypes = modelBuilder.Model.GetEntityTypes().Where(x => types.Contains(x.ClrType)).ToList();
+            entityTypes.ForEach(entityType =>
+            {
+                modelBuilder.Entity(entityType.Name, buider =>
+                {
+                    var typeSummary = entityType.ClrType.GetSummary();
+                    buider.ToTable(entityType.ClrType.Name.ToLower()).HasComment(typeSummary);
+
+                    var properties = entityType.GetProperties().ToList();
+                    properties.ForEach(property =>
+                    {
+                        var memberSummary = entityType.ClrType.GetMember(property.Name).FirstOrDefault().GetSummary();
+                        buider.Property(property.Name)
+                            .HasColumnName(property.Name.ToLower())
+                            .HasComment(memberSummary);
+                    });
+                });
+            });
         }
     }
 }
