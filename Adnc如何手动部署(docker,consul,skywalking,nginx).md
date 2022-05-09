@@ -1,5 +1,5 @@
 <div align="center">
-<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架" title="Adnc是一个微服务开发框架"><img src="https://aspdotnetcore.net/cropped-adnc-logo-3-1-png/"/></a>
+<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架" title="Adnc是一个微服务开发框架"><img src="https://aspdotnetcore.net/adnc-repository-open-graph/"/></a>
 </div>
 
 ## 前言
