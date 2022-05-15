@@ -254,96 +254,107 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 请将下面的内容copy到key的value中。
 ```json
 {
-	"Logging": {
-		"IncludeScopes": false,
-		"LogLevel": {
-			"Default": "Error",
-			"Adnc": "Information",
-			"Microsoft": "Error",
-			"Microsoft.Hosting.Lifetime": "Error"
-		}
-	},
-	"ThreadPoolSettings": {
-		"MinThreads": 1000,
-		"MinCompletionPortThreads": 100,
-		"MaxThreads": 32767,
-		"MaxCompletionPortThreads": 1000
-	},
-	"Mysql": {
-		"ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
-	},
-	"Redis": {
-		"MaxRdSecond": 30,
-		"LockMs": 6000,
-		"SleepMs": 300,
-		"SerializerName": "binary",
-		"EnableLogging": true,
-		"PollyTimeoutSeconds": 11,
-		"PenetrationSetting": {
-			"Disable": false,
-			"BloomFilterSetting": {
-				"Name": "adnc:usr:bloomfilter:cachekeys",
-				"Capacity": 10000000,
-				"ErrorRate": 0.001
-			}
-		},
-		"Dbconfig": {
-			"ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=11,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
-		}
-	},
-	"MongoDb": {
-		"ConnectionString": "mongodb://alpha:xxxxx@172.16.0.4:13017/logs?authSource=logs",
-		"CollectionNamingConvention": 2,
-		"PluralizeCollectionNames": true
-	},
-	"RabbitMq": {
-		"HostName": "172.16.0.4",
-		"VirtualHost": "vhost.adnc",
-		"Port": "13572",
-		"UserName": "adnc",
-		"Password": "adnc.123"
-	},
-	"AllowedHosts": "*",
-	"CorsHosts": "http://localhost:5888",
-	"SSOAuthentication": false,
-	"JWT": {
-		"SymmetricSecurityKey": "alphadotnetcoresecurity2020",
-		"Issuer": "172.16.0.4",
-		"ClockSkew": 1,
-		"Audience": "",
-		"RefreshTokenAudience": "alpha",
-		"Expire": 6000,
-		"RefreshTokenExpire": 10080
-	},
-	"SkyWalking": {
-		"ServiceName": "adnc-usr-webapi",
-		"Namespace": "adnc",
-		"HeaderVersions": [
-			"sw8"
-		],
-		"Sampling": {
-			"SamplePer3Secs": -1,
-			"Percentage": -1.0,
-			"IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb","http://**/appsettings", "/**/swagger.json" ]
-		},
-		"Logging": {
-			"Level": "Error",
-			"FilePath": "logs\\skyapm-{Date}.log"
-		},
-		"Transport": {
-			"Interval": 3000,
-			"ProtocolVersion": "v8",
-			"QueueSize": 30000,
-			"BatchSize": 3000,
-			"gRPC": {
-				"Servers": "172.16.0.4:11800",
-				"Timeout": 10000,
-				"ConnectTimeout": 10000,
-				"ReportTimeout": 600000,
-				"Authentication": ""
-			}
-		}
-	}
+  "Logging": {
+    "IncludeScopes": false,
+    "LogLevel": {
+      "Default": "Error",
+      "Adnc": "Information",
+      "Microsoft": "Error",
+      "Microsoft.Hosting.Lifetime": "Error"
+    }
+  },
+  "ThreadPoolSettings": {
+    "MinThreads": 1000,
+    "MinCompletionPortThreads": 100,
+    "MaxThreads": 32767,
+    "MaxCompletionPortThreads": 1000
+  },
+  "Mysql": {
+    "ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
+  },
+  "Redis": {
+    "MaxRdSecond": 30,
+    "LockMs": 6000,
+    "SleepMs": 300,
+    "SerializerName": "binary",
+    "EnableLogging": true,
+    "PollyTimeoutSeconds": 11,
+    "PenetrationSetting": {
+      "Disable": false,
+      "BloomFilterSetting": {
+        "Name": "adnc:usr:bloomfilter:cachekeys",
+        "Capacity": 10000000,
+        "ErrorRate": 0.001
+      }
+    },
+    "Dbconfig": {
+      "ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=11,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
+    }
+  },
+  "MongoDb": {
+    "ConnectionString": "mongodb://alpha:xxxxx@172.16.0.4:13017/logs?authSource=logs",
+    "CollectionNamingConvention": 2,
+    "PluralizeCollectionNames": true
+  },
+  "RabbitMq": {
+    "HostName": "172.16.0.4",
+    "VirtualHost": "vhost.adnc",
+    "Port": "13572",
+    "UserName": "adnc",
+    "Password": "adnc.123"
+  },
+  "AllowedHosts": "*",
+  "CorsHosts": "http://localhost:5888",
+  "SSOAuthentication": false,
+  "JWT": {
+    "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
+    "Issuer": "172.16.0.4",
+    "ClockSkew": 1,
+    "Audience": "",
+    "RefreshTokenAudience": "alpha",
+    "Expire": 6000,
+    "RefreshTokenExpire": 10080
+  },
+  "SkyWalking": {
+    "ServiceName": "adnc-usr-webapi",
+    "Namespace": "adnc",
+    "HeaderVersions": [
+      "sw8"
+    ],
+    "Sampling": {
+      "SamplePer3Secs": -1,
+      "Percentage": -1.0,
+      "IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb", "http://**/appsettings", "/**/swagger.json" ]
+    },
+    "Logging": {
+      "Level": "Error",
+      "FilePath": "logs\\skyapm-{Date}.log"
+    },
+    "Transport": {
+      "Interval": 3000,
+      "ProtocolVersion": "v8",
+      "QueueSize": 30000,
+      "BatchSize": 3000,
+      "gRPC": {
+        "Servers": "172.16.0.4:11800",
+        "Timeout": 10000,
+        "ConnectTimeout": 10000,
+        "ReportTimeout": 600000,
+        "Authentication": ""
+      }
+    }
+  },
+  "Kestrel": {
+    "Endpoints": {
+      "Default": {
+        "Url": "http://0.0.0.0:80"
+      },
+      "Grpc": {
+        "Url": "http://0.0.0.0:81",
+        "Protocols": "Http2"
+      }
+    }
+  }
 }
 ```
 
