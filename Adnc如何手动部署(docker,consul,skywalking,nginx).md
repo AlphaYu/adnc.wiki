@@ -398,7 +398,7 @@ COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
 #配置本服务在skywalking名称
 ENV SKYWALKING__SERVICENAME=adnc-usr-webapi
-#skywalking接管的意思，除了adnc_health不需要配置，其他4个必须配置
+#注册skywalking相关服务，除了adnc_health不需要配置，其他4个必须配置
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 #设置时区为东八区
 ENV TZ Asia/Shanghai
@@ -433,7 +433,7 @@ COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
 #配置本服务在skywalking名称
 ENV SKYWALKING__SERVICENAME=adnc-maint-webapi
-#skywalking接管的意思，除了adnc_health不需要配置，其他4个必须配置
+#注册skywalking相关服务，除了adnc_health不需要配置，其他4个必须配置
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 #设置时区为东八区
 ENV TZ Asia/Shanghai
@@ -468,7 +468,7 @@ COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
 #配置本服务在skywalking名称
 ENV SKYWALKING__SERVICENAME=adnc-cus-webapi
-#skywalking接管的意思，除了adnc_health不需要配置，其他4个必须配置
+#注册skywalking相关服务，除了adnc_health不需要配置，其他4个必须配置
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 #设置时区为东八区
 ENV TZ Asia/Shanghai
