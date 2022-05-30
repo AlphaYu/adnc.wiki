@@ -3,14 +3,15 @@
 </div>
 
 ## 前言
-&ensp;&ensp;&ensp;&ensp;现在是容器的时代，不管是否基于微服务架构开发的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`Adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。<br/>
+&ensp;&ensp;&ensp;&ensp;当经是容器的时代，不管是否开发分布式/微服务架构的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`Adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。  
 &ensp;&ensp;&ensp;&ensp;如何安装`mysql`、`redis`、`rabbitmq`、`mongogdb`请参考[如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)，里面有详细介绍。
-下面介绍如何安装`consul`,`skywalking`,`nginx`。<br/>
+下面介绍如何安装`consul`,`skywalking`,`nginx`。
 
 ## 安装consul
-`consul`是微服务的中转中心(注册中心/配置中心)，最重要的组件。如果`consul`服务器挂了，系统也会奔溃。因为重要，所有我们必须要部署一个集群<br/>
-`consul`分为server节点与client节点，server节点负责存储数据；client节点负责注册、发现、读写配置、健康监测。<br/>
+`consul`是微服务的中转中心(注册中心/配置中心)，最重要的组件。如果`consul`服务器挂了，系统也会奔溃。因为重要，所有我们必须要部署一个集群。  
+`consul`分为server节点与client节点，server节点负责存储数据；client节点负责注册、发现、读写配置、健康监测。  
 如果直接在`linux`环境部署`consul`集群，配置很麻烦，使用`docker`虽简单了很多，但操作步骤还是很多的。
+
 ```bash
 #拉取镜像
 docker pull consul:1.8.0
@@ -99,7 +100,7 @@ docker run --name skyapm-ui  -v /etc/timezone:/etc/timezone:ro -v /etc/localtime
 下面正式进入主题，配置与部署。微服务的第一次部署是比较繁琐的，很多事情要做，往后就简单方便了。<br/>
 
 ## 配置consul的Key/Value
->`Adnc`会从`consul`读取`appsettings`的配置，并填充`configuration`对象。<br/>
+>`Adnc`会从`consul`读取`appsettings`的配置，并填充`configuration`对象。  
 >`consul`任意节点配置的`key/value`都会自动同步到其他节点
 ```csharp
 //Program.cs
