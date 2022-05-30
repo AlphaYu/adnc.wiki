@@ -256,7 +256,7 @@ Adnc有4个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 请将下面的内容copy到key的value中。
 ```json
 {
-    "RegisteredType":"consul",
+	"RegisteredType": "consul",
 	"Logging": {
 		"IncludeScopes": false,
 		"LogLevel": {
@@ -327,7 +327,7 @@ Adnc有4个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 		"Sampling": {
 			"SamplePer3Secs": -1,
 			"Percentage": -1.0,
-			"IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb","http://**/appsettings", "/**/swagger.json" ]
+			"IgnorePaths": ["/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb", "http://**/appsettings", "/**/swagger.json"]
 		},
 		"Logging": {
 			"Level": "Error",
@@ -347,17 +347,17 @@ Adnc有4个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 			}
 		}
 	},
-    "Kestrel": {
-    "Endpoints": {
-      "Default": {
-        "Url": "http://0.0.0.0:80"
-      },
-      "Grpc": {
-        "Url": "http://0.0.0.0:81",
-        "Protocols": "Http2"
-      }
-    }
-  }
+	"Kestrel": {
+		"Endpoints": {
+			"Default": {
+				"Url": "http://0.0.0.0:80"
+			},
+			"Grpc": {
+				"Url": "http://0.0.0.0:81",
+				"Protocols": "Http2"
+			}
+		}
+	}
 }
 ```
 
