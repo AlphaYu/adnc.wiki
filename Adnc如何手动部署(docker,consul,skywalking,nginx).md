@@ -6,6 +6,7 @@
 &ensp;&ensp;&ensp;&ensp;现在是容器的时代，不管是否基于微服务架构开发的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`Adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。<br/>
 &ensp;&ensp;&ensp;&ensp;如何安装`mysql`、`redis`、`rabbitmq`、`mongogdb`请参考[如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)，里面有详细介绍。
 下面介绍如何安装`consul`,`skywalking`,`nginx`。<br/>
+
 ## 安装consul
 `consul`是微服务的中转中心(注册中心/配置中心)，最重要的组件。如果`consul`服务器挂了，系统也会奔溃。因为重要，所有我们必须要部署一个集群<br/>
 `consul`分为server节点与client节点，server节点负责存储数据；client节点负责注册、发现、读写配置、健康监测。<br/>
@@ -53,7 +54,7 @@ consul_server_1  0026bb2d-d2e8-5681-a3ad-ada57036e2e1  172.21.0.1:8300  follower
 ```
 ```bash
 #启动容器consul_client_1并加入集群
-docker run -d -p 8550:8500 --restart=always -v /data/consul/client1/config:/consul/config --network=adnc_consul --ip 172.21.0.4 --name=consul_client_1 consul:1.8.0 agent -node=consul_client_1   -client='0.0.0.0' -bind='172.21.0.4' -datacenter=adnc_dc -config-dir /consul/config -join=$JOIN_IP
+docker run -d -p 8500:8500 --restart=always -v /data/consul/client1/config:/consul/config --network=adnc_consul --ip 172.21.0.4 --name=consul_client_1 consul:1.8.0 agent -node=consul_client_1   -client='0.0.0.0' -bind='172.21.0.4' -datacenter=adnc_dc -config-dir /consul/config -join=$JOIN_IP
 ```
 >client节点可以N多个，一般来说每台服务器上都需要部署一个client节点<br/>
 
@@ -116,11 +117,11 @@ if (env.IsProduction() || env.IsStaging())
 > 3、直接登录服务节点UI界面配置。<br/>
 
 我们采用第3种最简单的方式，直接登录UI界面，配置key/value。<br/>
-Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
+Adnc有4个webapp需要部署对应consul的4个key(4个appsettings)<br/>
+
 |  服务名   | 描述  |key path|
 |  ----  | ----  |----|
-| Adnc.Infra.Gateway   | ocelot网关 |/adnc/production/gateway/appsettings|
-| Adnc.Infra.HealthCheckUI  | 健康监测UI|配置内容目前没有放在consul配置中心|
+| Adnc.Gateway.Ocelot | ocelot网关 |/adnc/production/gateway/appsettings|
 | Adnc.Usr.WebApi  | 用户中心服务|/adnc/production/usr/appsettings|
 | Adnc.Main.WebApi  | 运维中心服务|/adnc/production/maint/appsettings|
 | Adnc.Cus.WebApi  | 客户中心服务|/adnc/production/cus/appsettings |
@@ -148,7 +149,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
   //如果您部署在云服务器上，这个地址就是服务器的外网IP.
 	"CorsHosts": "http://193.112.75.77",
 	"SkyWalking": {
-		"ServiceName": "adnc-gateway",
+		"ServiceName": "adnc-gateway-ocelot",
 		"Namespace": "adnc",
 		"HeaderVersions": [
 			"sw8"
@@ -182,7 +183,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     "ServiceDiscoveryProvider": {
       "Scheme": "http",
       "Host": "172.16.0.4",
-      "Port": 8550,
+      "Port": 8500,
       "Type": "Consul"
     }
   },
@@ -204,7 +205,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
     "DownstreamHeaderTransform": {
       "X-Forwarded-For": "{RemoteIpAddress}"
     },
-      "ServiceName": "adnc.usr.webapi",
+      "ServiceName": "adnc-usr-webapi",
       "LoadBalancerOptions": {
         "Type": "RoundRobin"
       }
@@ -219,7 +220,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
       ],
       "DownstreamScheme": "http",
       "DownstreamPathTemplate": "/maint{everything}",
-      "ServiceName": "adnc.maint.webapi",
+      "ServiceName": "adnc-maint-webapi",
       "LoadBalancerOptions": {
         "Type": "RoundRobin"
       }
@@ -234,7 +235,7 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
       ],
       "DownstreamScheme": "http",
       "DownstreamPathTemplate": "/cus{everything}",
-      "ServiceName": "adnc.cus.webapi",
+      "ServiceName": "adnc-cus-webapi",
       "LoadBalancerOptions": {
         "Type": "RoundRobin"
       }
@@ -254,97 +255,98 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 请将下面的内容copy到key的value中。
 ```json
 {
-  "Logging": {
-    "IncludeScopes": false,
-    "LogLevel": {
-      "Default": "Error",
-      "Adnc": "Information",
-      "Microsoft": "Error",
-      "Microsoft.Hosting.Lifetime": "Error"
-    }
-  },
-  "ThreadPoolSettings": {
-    "MinThreads": 1000,
-    "MinCompletionPortThreads": 100,
-    "MaxThreads": 32767,
-    "MaxCompletionPortThreads": 1000
-  },
-  "Mysql": {
-    "ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
-  },
-  "Redis": {
-    "MaxRdSecond": 30,
-    "LockMs": 6000,
-    "SleepMs": 300,
-    "SerializerName": "binary",
-    "EnableLogging": true,
-    "PollyTimeoutSeconds": 11,
-    "PenetrationSetting": {
-      "Disable": false,
-      "BloomFilterSetting": {
-        "Name": "adnc:usr:bloomfilter:cachekeys",
-        "Capacity": 10000000,
-        "ErrorRate": 0.001
-      }
-    },
-    "Dbconfig": {
-      "ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=11,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
-    }
-  },
-  "MongoDb": {
-    "ConnectionString": "mongodb://alpha:xxxxx@172.16.0.4:13017/logs?authSource=logs",
-    "CollectionNamingConvention": 2,
-    "PluralizeCollectionNames": true
-  },
-  "RabbitMq": {
-    "HostName": "172.16.0.4",
-    "VirtualHost": "vhost.adnc",
-    "Port": "13572",
-    "UserName": "adnc",
-    "Password": "adnc.123"
-  },
-  "AllowedHosts": "*",
-  "CorsHosts": "http://localhost:5888",
-  "SSOAuthentication": false,
-  "JWT": {
-    "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
-    "Issuer": "172.16.0.4",
-    "ClockSkew": 1,
-    "Audience": "",
-    "RefreshTokenAudience": "alpha",
-    "Expire": 6000,
-    "RefreshTokenExpire": 10080
-  },
-  "SkyWalking": {
-    "ServiceName": "adnc-usr-webapi",
-    "Namespace": "adnc",
-    "HeaderVersions": [
-      "sw8"
-    ],
-    "Sampling": {
-      "SamplePer3Secs": -1,
-      "Percentage": -1.0,
-      "IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb", "http://**/appsettings", "/**/swagger.json" ]
-    },
-    "Logging": {
-      "Level": "Error",
-      "FilePath": "logs\\skyapm-{Date}.log"
-    },
-    "Transport": {
-      "Interval": 3000,
-      "ProtocolVersion": "v8",
-      "QueueSize": 30000,
-      "BatchSize": 3000,
-      "gRPC": {
-        "Servers": "172.16.0.4:11800",
-        "Timeout": 10000,
-        "ConnectTimeout": 10000,
-        "ReportTimeout": 600000,
-        "Authentication": ""
-      }
-    }
-  },
-  "Kestrel": {
+    "RegisteredType":"consul",
+	"Logging": {
+		"IncludeScopes": false,
+		"LogLevel": {
+			"Default": "Error",
+			"Adnc": "Information",
+			"Microsoft": "Error",
+			"Microsoft.Hosting.Lifetime": "Error"
+		}
+	},
+	"ThreadPoolSettings": {
+		"MinThreads": 1000,
+		"MinCompletionPortThreads": 100,
+		"MaxThreads": 32767,
+		"MaxCompletionPortThreads": 1000
+	},
+	"Mysql": {
+		"ConnectionString": "Server=172.16.0.4;Port=13308;database=adnc_usr;uid=root;pwd=alpha.xxx;"
+	},
+	"Redis": {
+		"MaxRdSecond": 30,
+		"LockMs": 6000,
+		"SleepMs": 300,
+		"SerializerName": "binary",
+		"EnableLogging": true,
+		"PollyTimeoutSeconds": 11,
+		"PenetrationSetting": {
+			"Disable": false,
+			"BloomFilterSetting": {
+				"Name": "adnc:usr:bloomfilter:cachekeys",
+				"Capacity": 10000000,
+				"ErrorRate": 0.001
+			}
+		},
+		"Dbconfig": {
+			"ConnectionString": "172.16.0.4:13379,name=adnc_cust,password=xxxxx,defaultDatabase=11,ssl=false,sslHost=null,connectTimeout=4000,allowAdmin=true"
+		}
+	},
+	"MongoDb": {
+		"ConnectionString": "mongodb://alpha:xxxxx@172.16.0.4:13017/logs?authSource=logs",
+		"CollectionNamingConvention": 2,
+		"PluralizeCollectionNames": true
+	},
+	"RabbitMq": {
+		"HostName": "172.16.0.4",
+		"VirtualHost": "vhost.adnc",
+		"Port": "13572",
+		"UserName": "adnc",
+		"Password": "adnc.123"
+	},
+	"AllowedHosts": "*",
+	"CorsHosts": "http://localhost:5888",
+	"SSOAuthentication": false,
+	"JWT": {
+		"SymmetricSecurityKey": "alphadotnetcoresecurity2020",
+		"Issuer": "172.16.0.4",
+		"ClockSkew": 1,
+		"Audience": "",
+		"RefreshTokenAudience": "alpha",
+		"Expire": 6000,
+		"RefreshTokenExpire": 10080
+	},
+	"SkyWalking": {
+		"ServiceName": "adnc-usr-webapi",
+		"Namespace": "adnc",
+		"HeaderVersions": [
+			"sw8"
+		],
+		"Sampling": {
+			"SamplePer3Secs": -1,
+			"Percentage": -1.0,
+			"IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb","http://**/appsettings", "/**/swagger.json" ]
+		},
+		"Logging": {
+			"Level": "Error",
+			"FilePath": "logs\\skyapm-{Date}.log"
+		},
+		"Transport": {
+			"Interval": 3000,
+			"ProtocolVersion": "v8",
+			"QueueSize": 30000,
+			"BatchSize": 3000,
+			"gRPC": {
+				"Servers": "172.16.0.4:11800",
+				"Timeout": 10000,
+				"ConnectTimeout": 10000,
+				"ReportTimeout": 600000,
+				"Authentication": ""
+			}
+		}
+	},
+    "Kestrel": {
     "Endpoints": {
       "Default": {
         "Url": "http://0.0.0.0:80"
@@ -362,22 +364,18 @@ Adnc有5个webapp需要部署对应consul的4个key(4个appsettings)<br/>
 
 ## 修改配置文件
 - 修改`appsetting.production.json`
->`appsetting.production.josn`的配置都很简单只有一个节点
->`Consul`节点修改ConsulUrl,换成你的地址<br/>
-- 修改`Adnc.Infra.HealthCheckUI`的`appsettings.json`文件，将`172.16.0.4`替换成你服务器的ip即可。
-
+>`appsetting.production.josn`的配置都很简单，只有一个`Consul`节点。修改ConsulUrl，换成你的地址。<br/>
 
 ## 发布/部署
-1. 在服务器上建`/root/wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_health`、`adnc_usr`、`adnc_cus`、`adnc_maint`、`nginx` 6个子目录。
+1. 在服务器上建`/root/wwwroot`目录，并且在该目录下新建`adnc_gateway`、`adnc_usr`、`adnc_cus`、`adnc_maint`、`nginx` 5个子目录。
 ```bash
-mkdir /root/wwwroot/adnc_gateway
-mkdir /root/wwwroot/adnc_health
+mkdir -p /root/wwwroot/adnc_gateway
 mkdir /root/wwwroot/adnc_usr
 mkdir /root/wwwroot/adnc_maint
 mkdir /root/wwwroot/adnc_cus
 mkdir /root/wwwroot/nginx
 ```
->依次发布`adnc.infra.gateway`、`adnc.infra.healthui`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
+>依次发布`adnc.gateway.ocelot`、`adnc.cus.webapi`、`adnc.usr.webapi`、`adnc.maint.webapi`<br/>
 >部署模式：`框架依赖` <br/>
 >目标运行时：不要选择“可移植”，要选择与服务器配套的运行时，如linux-x64。<br/>
 2. 发布成功后分别上传到服务器各自对应目录里面(不包括前端)。
@@ -387,7 +385,7 @@ mkdir /root/wwwroot/nginx
 ### Adnc.Usr.WebApi
 - 进入`adnc_usr`的目录，新建一个`Dockerfile`文件，内容如下
 ```bash
-#adnc.usr.webapi
+#adnc-usr-webapi
 #使用asp.net 6作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
@@ -398,7 +396,7 @@ COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
 #配置本服务在skywalking名称
 ENV SKYWALKING__SERVICENAME=adnc-usr-webapi
-#注册skywalking相关服务，除了adnc_health不需要配置，其他4个必须配置
+#skywalking接管的意思，除了adnc_health不需要配置，其他4个必须配置
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 #设置时区为东八区
 ENV TZ Asia/Shanghai
@@ -422,7 +420,7 @@ docker build -t adnc-usr-webapi .
 ### Adnc.Maint.WebApi
 - 进入`adnc_maint`的目录，新建一个`Dockerfile`文件，内容如下
 ```bash
-#adnc.maint.webapi
+#adnc-maint-webapi
 #使用asp.net 6作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
@@ -433,7 +431,7 @@ COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
 #配置本服务在skywalking名称
 ENV SKYWALKING__SERVICENAME=adnc-maint-webapi
-#注册skywalking相关服务，除了adnc_health不需要配置，其他4个必须配置
+#skywalking接管的意思，除了adnc_health不需要配置，其他4个必须配置
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 #设置时区为东八区
 ENV TZ Asia/Shanghai
@@ -457,7 +455,7 @@ docker run --name adnc-maint-webapi-01 -d adnc-maint-webapi
 ### Adnc.Cus.WebApi
 - 进入`adnc_cus`的目录，新建一个`Dockerfile`文件，内容如下
 ````bash
-#adnc.cus.webpai
+#adnc-cus-webpai
 #使用asp.net 6作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
@@ -468,7 +466,7 @@ COPY . /app
 ENV ASPNETCORE_ENVIRONMENT production
 #配置本服务在skywalking名称
 ENV SKYWALKING__SERVICENAME=adnc-cus-webapi
-#注册skywalking相关服务，除了adnc_health不需要配置，其他4个必须配置
+#skywalking接管的意思，除了adnc_health不需要配置，其他4个必须配置
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 #设置时区为东八区
 ENV TZ Asia/Shanghai
@@ -489,11 +487,11 @@ docker run --name adnc-cus-webapi-01 -d adnc-cus-webapi
 
 ---
 
-### Adnc.Infr.Gateway
+### Adnc.Gateway.Ocelot
 
 - 进入`adnc_gateway`的目录，新建一个`Dockerfile`文件，内容如下
 ````bash
-#adnc.infra.gateway
+#adnc-gateway-ocelot
 #使用asp.net 6作为基础镜像，起一个别名为base
 FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
 #设置容器的工作目录为/app
@@ -502,53 +500,26 @@ WORKDIR /app
 COPY . /app
 #暴露80端口
 ENV ASPNETCORE_ENVIRONMENT production
-ENV SKYWALKING__SERVICENAME=adnc-gateway
+ENV SKYWALKING__SERVICENAME=adnc-gateway-ocelot
 ENV ASPNETCORE_HOSTINGSTARTUPASSEMBLIES=SkyAPM.Agent.AspNetCore
 ENV TZ Asia/Shanghai
-ENTRYPOINT ["dotnet", "Adnc.Infra.Gateway.dll"]
+ENTRYPOINT ["dotnet", "Adnc.Gateway.Ocelot.dll"]
 ````
 - 在`adnc_gateway`目录下打包镜像文
 ```
 #注意最后有一个点，表示打包dockerfile文件所在的目录
-docker build -t adnc-gateway .
+docker build -t adnc-gateway-ocelot .
 ```
 - 启动`adnc-gateway`容器,容器监听`8888`端口。网关需要对外，所以需要暴露端口。
 ```bash
 #启动网关
-docker run --name adnc-gateway-8888 -d -p 8888:80 adnc-gateway
+docker run --name adnc-gateway-ocelot-8888 -d -p 8888:80 adnc-gateway-ocelot
 ```
 - 进入`gateway`首页`http://服务器ip:8888`，会显示`Hello Ocelot,production!`
 - 到了这一步，如果服务都成功部署，以下地址都可以通过网关正常路由到各自swagger首页。<br/>
 `http://服务器ip:8888/usr/index.html`<br/>
 `http://服务器ip:8888/maint/index.html`<br/>
 `http://服务器ip:8888/cus/index.html`
-
----
-
-### Adnc.Infra.HealthCheckUI
-
-- 进入`adnc_health`的目录，新建一个`Dockerfile`文件，内容如下
-```bash
-#adnc.infra.healthcheckui
-#使用asp.net 6作为基础镜像，起一个别名为base
-FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
-#设置容器的工作目录为/app
-WORKDIR /app
-#COPY 文件
-COPY . /app
-ENV ASPNETCORE_ENVIRONMENT production
-ENTRYPOINT ["dotnet", "Adnc.Infra.HealthCheckUI.dll"]
-````
-- 在`adnc_health`目录下打包镜像文
-```
-#注意最后有一个点，表示打包dockerfile文件所在的目录
-docker build -t adnc-health .
-```
-- 启动`adnc-health`容器,容器监听`8666`端口
-```bash
-docker run --name adnc-health -d -p 8666:80 adnc-health
-```
-- 直接进入`HealthCheckUI`界面`http://服务器ip:8666/healthchecks-ui`，查看服务的健康状态。
 
 
 ---
