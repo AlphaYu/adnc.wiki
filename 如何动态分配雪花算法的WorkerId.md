@@ -51,18 +51,19 @@ Yitter算法有3个参数需要配置
 | WorkerId | 机器Id，最重要参数，无默认值，必须 全局唯一，必须 <b>程序设定</b>。 |
 
 WorkerIdBitLength与SeqBitLength这两个参数我们可以在代码直接配置<br/>
-参考代码：https://github.com/AlphaYu/Adnc/blob/master/src/ServerApi/Infrastructures/Adnc.Infra.Helper/IdGeneraterInternal/YitterSnowFlake.cs
+参考代码：https://github.com/AlphaYu/Adnc/blob/master/src/ServerApi/Infrastructures/Adnc.Infra.IdGenerater/Yitter/IdGenerater.cs
 ```csharp
- public class YitterSnowFlake
-    {
-        private static readonly Lazy<YitterSnowFlake> lazy = new Lazy<YitterSnowFlake>(() => new YitterSnowFlake());
-        public static byte YitterWorkerIdBitLength { get { return 6; } }
-        public static byte YitterSeqBitLength { get { return 6; } }
-        public static ushort MaxWorkerId { get { return (ushort)(Math.Pow(2.0, YitterWorkerIdBitLength) - 1); } }
-    }
+public static class IdGenerater
+{
+    private static bool _isSet = false;
+    private static readonly object _locker = new();
+
+    public static byte WorkerIdBitLength => 6;
+    public static byte SeqBitLength => 6;
+    public static short MaxWorkerId => (short)(Math.Pow(2.0, WorkerIdBitLength) - 1);
+    public static short CurrentWorkerId { get; private set; } = -1;
     
     //其它业务逻辑
-
 }
 ```
 ### 如何获取WorkerId
