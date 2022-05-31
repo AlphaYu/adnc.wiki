@@ -202,7 +202,7 @@ namespace Adnc.Infra.IdGenerater.Yitter
 ```
 ### 如何调用Yitter
 ```csharp
-using Adnc.Infra.Common.Helper;
+using Adnc.Infra.IdGenerater.Yitter;
 
 namespace Adnc.XXX.Application.Services
 {
