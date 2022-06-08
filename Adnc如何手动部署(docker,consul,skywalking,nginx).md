@@ -3,7 +3,7 @@
 </div>
 
 ## 前言
-&ensp;&ensp;&ensp;&ensp;当经是容器的时代，不管是否开发分布式/微服务架构的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`Adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。  
+&ensp;&ensp;&ensp;&ensp;当今是容器的时代，不管是否开发分布式/微服务架构的系统都建议大家使用`docker`部署。`linux`+`dokcer`是最好的搭配，如果您只安装了`windows`，可以考虑安装`linux`虚拟机。`Adnc`部署到服务器，需要先安装`mysql`、`redis`、`rabbitmq`、`mongogdb`、`skywalking`、`consul`、`nginx`。  
 &ensp;&ensp;&ensp;&ensp;如何安装`mysql`、`redis`、`rabbitmq`、`mongogdb`请参考[如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)，里面有详细介绍。
 下面介绍如何安装`consul`,`skywalking`,`nginx`。
 
