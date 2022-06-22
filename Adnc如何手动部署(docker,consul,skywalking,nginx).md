@@ -102,11 +102,10 @@ docker run --name skyapm-ui  -v /etc/timezone:/etc/timezone:ro -v /etc/localtime
 >`Adnc`会从`consul`读取`appsettings`的配置，并填充`configuration`对象。  
 >`consul`任意节点配置的`key/value`都会自动同步到其他节点
 ```csharp
-//Program.cs
 if (env.IsProduction() || env.IsStaging())
 {
     var configuration = cb.Build();
-    var consulOption = configuration.GetSection("Consul").Get<ConsulConfig>();
+    var consulOption = configuration.GetSection(ConsulConfig.Name).Get<ConsulConfig>();
     cb.AddConsulConfiguration(consulOption, true);
 }
 ```
@@ -143,8 +142,7 @@ if (env.IsProduction() || env.IsStaging())
     "MaxCompletionPortThreads": 1000
   },
   "AllowedHosts": "*",
-  //xxx.xxx.xxx.xxx = 前端服务器的地址，如果设置错误，会出现跨域问题。
-  "CorsHosts": "http://xxx.xxx.xxx.xxx",
+  "CorsHosts": "http://你准备部署前端程序的地址",
   "JWT": {
     "ValidateIssuer": true,
     "ValidIssuer": " adnc",
@@ -214,24 +212,33 @@ if (env.IsProduction() || env.IsStaging())
       "PeriodTimespan": 10
     },
     "QoSOptions": {
-      //断路器次数（发生几次请求异常后进行熔断）
       "ExceptionsAllowedBeforeBreaking": 10,
-      //断路器熔断时间（毫秒）
       "DurationOfBreak": 30000,
-      //超时时间
       "TimeoutValue": 5000
     }
   },
   "Routes": [
-    //health-checker services
     {
-      "DownstreamPathTemplate": "/{servicename}/health-{guid}",
+      "DownstreamPathTemplate": "/usr/health-{guid}",
       "DownstreamScheme": "http",
       "ServiceName": "adnc-usr-webapi",
-      "UpstreamPathTemplate": "/{servicename}/health-{guid}",
+      "UpstreamPathTemplate": "/usr/health-{guid}",
       "UpstreamHttpMethod": [ "Get" ]
     },
-    //auth service
+   {
+      "DownstreamPathTemplate": "/maint/health-{guid}",
+      "DownstreamScheme": "http",
+      "ServiceName": "adnc-maint-webapi",
+      "UpstreamPathTemplate": "/maint/health-{guid}",
+      "UpstreamHttpMethod": [ "Get" ]
+    },
+    {
+      "DownstreamPathTemplate": "/cus/health-{guid}",
+      "DownstreamScheme": "http",
+      "ServiceName": "adnc-cus-webapi",
+      "UpstreamPathTemplate": "/cus/health-{guid}",
+      "UpstreamHttpMethod": [ "Get" ]
+    },
     {
       "DownstreamPathTemplate": "/auth/session",
       "DownstreamScheme": "http",
@@ -339,12 +346,11 @@ if (env.IsProduction() || env.IsStaging())
   },
   "Logging": {
     "IncludeScopes": true,
-    //表示日志记录到loki
-    "LogContainer": "loki",
+    "LogContainer": "console",
     "LogLevel": {
-      "Default": "Information",
+      "Default": "Error",
       "Adnc": "Information",
-      "Microsoft": "Information",
+      "Microsoft": "Error",
       "Microsoft.Hosting.Lifetime": "Error"
     }
   },
@@ -483,7 +489,7 @@ if (env.IsProduction() || env.IsStaging())
     "PenetrationSetting": {
       "Disable": false,
       "BloomFilterSetting": {
-        "Name": "adnc:$ShortName:bloomfilter:cachekeys",
+        "Name": "adnc:$SHORTNAME:bloomfilter:cachekeys",
         "Capacity": 10000000,
         "ErrorRate": 0.001
       }
@@ -656,10 +662,9 @@ docker build -t adnc-gateway-ocelot .
 docker run --name adnc-gateway-ocelot-8888 -d -p 8888:80 adnc-gateway-ocelot
 ```
 - 进入`gateway`首页`http://服务器ip:8888`，会显示`Hello Ocelot,Production!`
-- 到了这一步，如果服务都成功部署，以下地址都可以通过网关正常路由到各自swagger首页。   
-`http://服务器ip:8888/usr/index.html`<br/>
-`http://服务器ip:8888/maint/index.html`<br/>
-`http://服务器ip:8888/cus/index.html`
+- 到了这一步，如果服务都成功部署，以下地址都可以通过网关正常路由到各自健康检测页面。   
+`http://服务器ip:8888/usr/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb`<br/>`http://服务器ip:8888/maint/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb`<br/>
+`http://服务器ip:8888/cus/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb`<br/>
 
 
 ---
