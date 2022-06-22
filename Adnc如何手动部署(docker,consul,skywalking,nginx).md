@@ -7,7 +7,7 @@
 &ensp;&ensp;&ensp;&ensp;如何安装`mysql`、`redis`、`rabbitmq`、`mongogdb`请参考[如何快速跑起来](https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E5%BF%AB%E9%80%9F%E8%B7%91%E8%B5%B7%E6%9D%A5)，里面有详细介绍。
 下面介绍如何安装`consul`,`skywalking`,`nginx`。
 
-- 10.0.8.15 是部署服务器内网`IP`
+- 10.0.8.15 是我的部署服务器内网`IP`，需要替换成你自己的地址。
 
 ## 安装consul
 `consul`是微服务的中转中心(注册中心/配置中心)，最重要的组件。如果`consul`服务器挂了，系统也会奔溃。因为重要，所有我们必须要部署一个集群。  
@@ -128,67 +128,141 @@ if (env.IsProduction() || env.IsStaging())
 - 配置key`/adnc/production/gateway/appsettings`，请将下面的内容copy到key的value中。
 ```json
 {
-	"Logging": {
-		"LogLevel": {
-			"Default": "Error",
-			"Adnc": "Information",
-			"Microsoft": "Error",
-			"Microsoft.Hosting.Lifetime": "Error"
-		}
-	},
-	"ThreadPoolSettings": {
-		"MinThreads": 1000,
-		"MinCompletionPortThreads": 100,
-		"MaxThreads": 32767,
-		"MaxCompletionPortThreads": 1000
-	},
-	"AllowedHosts": "*",
-    //xxx.xxx.xxx.xxx = 前端服务器的地址，如果设置错误，会出现跨域问题。
-	"CorsHosts": "http://xxx.xxx.xxx.xxx",
-	"SkyWalking": {
-		"ServiceName": "adnc-gateway-ocelot",
-		"Namespace": "adnc",
-		"HeaderVersions": [
-			"sw8"
-		],
-		"Sampling": {
-			"SamplePer3Secs": -1,
-			"Percentage": -1.0,
-			"IgnorePaths": ["/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb", "http://**/appsettings", "/**/swagger.json"]
-		},
-		"Logging": {
-			"Level": "Error",
-			"FilePath": "logs\\skyapm-{Date}.log"
-		},
-		"Transport": {
-			"Interval": 3000,
-			"ProtocolVersion": "v8",
-			"QueueSize": 30000,
-			"BatchSize": 3000,
-			"gRPC": {
-				"Servers": "10.0.8.15:11800",
-				"Timeout": 10000,
-				"ConnectTimeout": 10000,
-				"ReportTimeout": 600000,
-				"Authentication": ""
-			}
-		}
-	},
+  "Logging": {
+    "LogLevel": {
+      "Default": "Error",
+      "Adnc": "Information",
+      "Microsoft": "Error",
+      "Microsoft.Hosting.Lifetime": "Error"
+    }
+  },
+  "ThreadPoolSettings": {
+    "MinThreads": 1000,
+    "MinCompletionPortThreads": 100,
+    "MaxThreads": 32767,
+    "MaxCompletionPortThreads": 1000
+  },
+  "AllowedHosts": "*",
+  //xxx.xxx.xxx.xxx = 前端服务器的地址，如果设置错误，会出现跨域问题。
+  "CorsHosts": "http://xxx.xxx.xxx.xxx",
+  "JWT": {
+    "ValidateIssuer": true,
+    "ValidIssuer": " adnc",
+    "ValidateIssuerSigningKey": true,
+    "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
+    "ValidateAudience": true,
+    "ValidAudience": "manager",
+    "ValidateLifetime": true,
+    "RequireExpirationTime": true,
+    "ClockSkew": 1,
+    "RefreshTokenAudience": "manager",
+    "Expire": 6000,
+    "RefreshTokenExpire": 10080
+  },
+  "SkyWalking": {
+    "ServiceName": "adnc-gateway-ocelot",
+    "Namespace": "adnc",
+    "HeaderVersions": [
+      "sw8"
+    ],
+    "Sampling": {
+      "SamplePer3Secs": -1,
+      "Percentage": -1.0,
+      "IgnorePaths": [ "/*/health-24b01005-a76a-4b3b-8fb1-5e0f2e9564fb", "http://**/appsettings", "/**/swagger.json" ]
+    },
+    "Logging": {
+      "Level": "Error",
+      "FilePath": "logs\\skyapm-{Date}.log"
+    },
+    "Transport": {
+      "Interval": 3000,
+      "ProtocolVersion": "v8",
+      "QueueSize": 30000,
+      "BatchSize": 3000,
+      "gRPC": {
+        "Servers": "10.0.8.15:11800",
+        "Timeout": 10000,
+        "ConnectTimeout": 10000,
+        "ReportTimeout": 600000,
+        "Authentication": ""
+      }
+    }
+  },
   "GlobalConfiguration": {
     "ServiceDiscoveryProvider": {
       "Scheme": "http",
       "Host": "10.0.8.15",
       "Port": 8500,
       "Type": "Consul"
-    }
-  },
-  "Routes": [
-    {
-      "UpstreamPathTemplate": "/usr{everything}",
+    },
+    "RequestIdKey": "RequestId",
+    "LoadBalancerOptions": {
+      "Type": "RoundRobin"
+    },
     "UpstreamHeaderTransform": {
       "From": "gateway",
       "X-Forwarded-For": "{RemoteIpAddress}"
     },
+    "DownstreamHeaderTransform": {
+      "X-Forwarded-For": "{RemoteIpAddress}"
+    },
+    "RateLimitOptions": {
+      "ClientWhitelist": [],
+      "EnableRateLimiting": true,
+      "Period": "1s",
+      "Limit": 3000,
+      "PeriodTimespan": 10
+    },
+    "QoSOptions": {
+      //断路器次数（发生几次请求异常后进行熔断）
+      "ExceptionsAllowedBeforeBreaking": 10,
+      //断路器熔断时间（毫秒）
+      "DurationOfBreak": 30000,
+      //超时时间
+      "TimeoutValue": 5000
+    }
+  },
+  "Routes": [
+    //health-checker services
+    {
+      "DownstreamPathTemplate": "/{servicename}/health-{guid}",
+      "DownstreamScheme": "http",
+      "ServiceName": "adnc-usr-webapi",
+      "UpstreamPathTemplate": "/{servicename}/health-{guid}",
+      "UpstreamHttpMethod": [ "Get" ]
+    },
+    //auth service
+    {
+      "DownstreamPathTemplate": "/auth/session",
+      "DownstreamScheme": "http",
+      "ServiceName": "adnc-usr-webapi",
+      "UpstreamPathTemplate": "/auth/session",
+      "UpstreamHttpMethod": [ "Post", "Put" ]
+    },
+    {
+      "DownstreamPathTemplate": "/auth/session",
+      "DownstreamScheme": "http",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "mgmt",
+        "AllowedScopes": []
+      },
+      "ServiceName": "adnc-usr-webapi",
+      "UpstreamPathTemplate": "/auth/session",
+      "UpstreamHttpMethod": [ "Get", "Delete" ]
+    },
+    {
+      "DownstreamPathTemplate": "/auth/session/password",
+      "DownstreamScheme": "http",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "mgmt",
+        "AllowedScopes": []
+      },
+      "ServiceName": "adnc-usr-webapi",
+      "UpstreamPathTemplate": "/auth/session/password",
+      "UpstreamHttpMethod": [ "Put" ]
+    },
+    {
+      "UpstreamPathTemplate": "/usr{everything}",
       "UpstreamHttpMethod": [
         "Get",
         "Put",
@@ -196,14 +270,12 @@ if (env.IsProduction() || env.IsStaging())
         "Delete"
       ],
       "DownstreamScheme": "http",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "mgmt",
+        "AllowedScopes": []
+      },
       "DownstreamPathTemplate": "/usr{everything}",
-    "DownstreamHeaderTransform": {
-      "X-Forwarded-For": "{RemoteIpAddress}"
-    },
-      "ServiceName": "adnc-usr-webapi",
-      "LoadBalancerOptions": {
-        "Type": "RoundRobin"
-      }
+      "ServiceName": "adnc-usr-webapi"
     },
     {
       "UpstreamPathTemplate": "/maint{everything}",
@@ -214,11 +286,12 @@ if (env.IsProduction() || env.IsStaging())
         "Delete"
       ],
       "DownstreamScheme": "http",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "mgmt",
+        "AllowedScopes": []
+      },
       "DownstreamPathTemplate": "/maint{everything}",
-      "ServiceName": "adnc-maint-webapi",
-      "LoadBalancerOptions": {
-        "Type": "RoundRobin"
-      }
+      "ServiceName": "adnc-maint-webapi"
     },
     {
       "UpstreamPathTemplate": "/cus{everything}",
@@ -229,11 +302,12 @@ if (env.IsProduction() || env.IsStaging())
         "Delete"
       ],
       "DownstreamScheme": "http",
+      "AuthenticationOptions": {
+        "AuthenticationProviderKey": "mgmt",
+        "AllowedScopes": []
+      },
       "DownstreamPathTemplate": "/cus{everything}",
-      "ServiceName": "adnc-cus-webapi",
-      "LoadBalancerOptions": {
-        "Type": "RoundRobin"
-      }
+      "ServiceName": "adnc-cus-webapi"
     }
   ]
 }
