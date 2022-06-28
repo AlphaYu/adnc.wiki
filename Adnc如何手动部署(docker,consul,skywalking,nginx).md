@@ -652,7 +652,7 @@ ENTRYPOINT ["dotnet", "Adnc.Gateway.Ocelot.dll"]
 ````
 - 在`adnc_gateway`目录下打包镜像文
 ```bash
-cd /wwwrooot/adnc_gateway
+cd /wwwroot/adnc_gateway
 #注意最后有一个点，表示打包dockerfile文件所在的目录
 docker build -t adnc-gateway-ocelot .
 ```
