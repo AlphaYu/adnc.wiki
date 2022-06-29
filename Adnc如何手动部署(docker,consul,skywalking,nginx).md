@@ -83,13 +83,13 @@ skywalking系列软件非常消耗内存，您的服务器配置内存需要大�
 <br/>
 
 ```bash
-#安装skywalking-oap-server
-docker pull apache/skywalking-oap-server:8.3.0-es6
-docker run --name oap -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 12800:12800 -p 11800:11800 --restart always -d apache/skywalking-oap-server:8.3.0-es6
+#安装skywalking-oap-server，根据服务器实际情况设置JAVA_OPTS(内存)大小
+docker pull apache/skywalking-oap-server:9.1.0
+docker run --name oap --restart always -e TZ=Asia/Shanghai  -e JAVA_OPTS='-Xmx512m' -d -p 12800:12800 -p 11800:11800 apache/skywalking-oap-server:9.1.0
 
 #安装skywalking-ui,SW_OAP_ADDRESS是上面安装的skywalking-oap-server的地址。
-docker pull apache/skywalking-ui:8.3.0
-docker run --name skyapm-ui  -v /etc/timezone:/etc/timezone:ro -v /etc/localtime:/etc/localtime:ro -p 18886:8080 --restart always -d -e SW_OAP_ADDRESS=10.0.8.15:12800 apache/skywalking-ui:8.3.0
+docker pull apache/skywalking-ui:9.1.0
+docker run --name skyapm-ui --restart always -d  -e TZ=Asia/Shanghai -e JAVA_OPTS='-Xmx512m' -p 18886:8080 -e SW_OAP_ADDRESS=http://10.0.8.15:12800 apache/skywalking-ui:9.1.0
 ```
 `skywalking`安装完成，我们访问`http://服务器IP:18886/`,会出现登录页面,默认账号/密码 都是 admin 。
 到此为止，serverapi需要的软件都已经安装完成(除`nginx`，`ngnix`的安装会在部署前端的时候介绍)。<br/>
