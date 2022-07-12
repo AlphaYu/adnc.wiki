@@ -145,7 +145,7 @@ if (env.IsProduction() || env.IsStaging())
   "CorsHosts": "http://你准备部署前端程序的地址",
   "JWT": {
     "ValidateIssuer": true,
-    "ValidIssuer": " adnc",
+    "ValidIssuer": "adnc",
     "ValidateIssuerSigningKey": true,
     "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
     "ValidateAudience": true,
@@ -371,7 +371,7 @@ if (env.IsProduction() || env.IsStaging())
   "SSOAuthentication": false,
   "JWT": {
     "ValidateIssuer": true,
-    "ValidIssuer": " adnc",
+    "ValidIssuer": "adnc",
     "ValidateIssuerSigningKey": true,
     "SymmetricSecurityKey": "alphadotnetcoresecurity2020",
     "ValidateAudience": true,
