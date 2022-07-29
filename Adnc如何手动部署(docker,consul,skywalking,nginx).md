@@ -136,8 +136,8 @@ if (env.IsProduction() || env.IsStaging())
     }
   },
   "ThreadPoolSettings": {
-    "MinThreads": 1000,
-    "MinCompletionPortThreads": 100,
+    "MinThreads": 80,
+    "MinCompletionPortThreads": 80,
     "MaxThreads": 32767,
     "MaxCompletionPortThreads": 1000
   },
@@ -334,8 +334,8 @@ if (env.IsProduction() || env.IsStaging())
     "Timeout": 6
   },
   "ThreadPoolSettings": {
-    "MinThreads": 200,
-    "MinCompletionPortThreads": 200,
+    "MinThreads": 8,
+    "MinCompletionPortThreads": 8,
     "MaxThreads": 32767,
     "MaxCompletionPortThreads": 1000
   },
