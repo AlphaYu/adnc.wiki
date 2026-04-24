@@ -2,7 +2,7 @@
 
 | **Index** | Title | 标题                                                         |
 | --------- | ----- | ------------------------------------------------------------ |
-| 1         |       | [ADNC 项目导览：一套可落地的 .NET 8 微服务/分布式工程实践](01-adnc-intro-zh.md) |
+| 1         |       | [ADNC 项目导览：一套可落地的 .NET 8 微服务/分布式工程实践](./01-adnc-intro-zh.md) |
 | 2         |       | [ADNC 快速上手指南](chinese/02-quickstart-zh.md)             |
 | 3         |       | [ADNC 快速 Docker 部署指南](chinese/03-quickly-docker-deploy-zh.md) |
 | 4         |       | [ADNC 配置节点详细说明](chinese/04-appsettings-zh.md)        |
