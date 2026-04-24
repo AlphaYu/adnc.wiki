@@ -1,25 +1,23 @@
-<div align="center">
-<a href="https://github.com/alphayu/adnc" alt="Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst" title="Adnc是一个微服务开发框架-如何使用仓储(三)-CodeFirst"><img src="https://aspdotnetcore.net/adnc-repository-open-graph/"/></a>
-</div>
-
 ## 前言
-&ensp; &ensp; 本文主要介绍在`ADNC`框架中实体如何映射到数据库，示例采用CodeFirst模式，当然你也可以使用DBFirst模式。
-本文所有操作都是在`Adnc.Cust`微服务中完成，其它微服务定义方式都一样。
+本文主要介绍在 `ADNC` 框架中，如何将实体映射到数据库。示例采用 Code First 模式；如有需要，也可使用 DB First 模式。
+本文所有操作均以 `Adnc.Cust` 微服务为例，其他微服务的定义方式一致。
 
-- <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%80)-%E5%9F%BA%E7%A1%80%E5%8A%9F%E8%83%BD" title="如何使用仓储(一)-基础功能">如何使用仓储(一)-基础功能</a>
-- <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%BA%8C)-%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83" title="如何使用仓储(二)-工作单元">如何使用仓储(二)-工作单元</a>
-- <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E4%B8%89)-CodeFirst" title="如何使用仓储(三)-CodeFirst">如何使用仓储(三)-CodeFirst</a>
-- <a href="https://github.com/AlphaYu/Adnc/wiki/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8%E4%BB%93%E5%82%A8(%E5%9B%9B)-%E6%92%B8SQL" title="如何使用仓储(四)-撸SQL">如何使用仓储(四)-撸SQL</a>
-- <a href="https://github.com/AlphaYu/Adnc/wiki/如何使用仓储(五)-切换数据库类型" title="如何使用仓储(五)-切换数据库类型">如何使用仓储(五)-切换数据库类型</a>
+- <a href="https://aspdotnetcore.net/docs/efcore-pemelo-grud/" title="如何使用仓储(一)-基础功能">如何使用仓储(一)-基础功能</a>
+- <a href="https://aspdotnetcore.net/docs/efcore-pemolo-unitofwork/" title="如何使用仓储(二)-工作单元">如何使用仓储(二)-工作单元</a>
+- <a href="https://aspdotnetcore.net/docs/efcore-pemelo-codefirst/" title="如何使用仓储(三)-CodeFirst">如何使用仓储(三)-CodeFirst</a>
+- <a href="https://aspdotnetcore.net/docs/efcore-pemelo-sql/" title="如何使用仓储(四)-撸SQL">如何使用仓储(四)-撸SQL</a>
+- <a href="https://aspdotnetcore.net/docs/efcore-pemelo-sqlserver/" title="如何使用仓储(五)-切换数据库类型">如何使用仓储(五)-切换数据库类型</a>
 
 ## 如何映射
 ### 第一步，创建实体
-我们需要在`Adnc.Cus.Repository`工程下的`Entities`目录创建实体，如`Customer`(如果是DDD模式则是Adnc.Xxx.Domain工程)。
-> 如果采用经典三层模式开发，我们定义的实体必须直接继承或间接继承`EfEntity`类。<br/>
-> 如果采用DDD架构模式开发， 我们定义的实体必须直接继承或间接继承`AggregateRoot`或者`DomainEntity`。<br/>
-> Adnc.Cust 是采用经典三层模式开发的，DDD架构模式请参考Adnc.Ord/Adnc.Whse。实现模式都一样。<br/>
+在 `Adnc.Cus.Repository` 工程的 `Entities` 目录下创建实体（例如 `Customer`）。如果采用 DDD 模式，则实体通常位于 `Adnc.Xxx.Domain` 工程中。
+
+> 若采用经典三层模式开发，实体需直接或间接继承 `EfEntity` 类。
+> 若采用 DDD 架构模式开发，实体需直接或间接继承 `AggregateRoot` 或 `DomainEntity`。
+> `Adnc.Cust` 采用经典三层模式；DDD 架构模式可参考 `Adnc.Ord` / `Adnc.Whse`，实现方式一致。
 
 `EfEntity` 经典三层开发模式中所有实体类的基类 
+
 ```csharp
 //重要派生类
 public abstract class EfBasicAuditEntity : EfEntity, IBasicAuditInfo
@@ -153,10 +151,13 @@ public abstract class AbstractApplicationDependencyRegistrar : IDependencyRegist
 - 设置“程序包管理器控制台”默认项目为`Adnc.Cus.Migrations`
 - 执行命令`add-migration Update2021030401`。执行成功后，会在`Adnc.Cus.Migrations`工程的`Migrations`目录下生成迁移文件。
 - 执行命令`update-database`,更新到数据库。
+
 ---
 
-## 实体是如何与数据库关联起来的呢？
+## 实体如何关联数据库
+
 我们看`Adnc.Infra.EfCore.MySQL`工程的`AdncDbContext`类的源码。
+
 ```csharp
 namespace Adnc.Infra.EfCore.MySQL
 {
@@ -221,5 +222,4 @@ namespace Adnc.Infra.EfCore.MySQL
 }
 ```
 
-WELL DONE<br/>
-全文完<br/>
+—— 完 ——
