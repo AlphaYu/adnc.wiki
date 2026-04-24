@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-	<PropertyGroup>
-		<Description>This layer defines the base types for DTOs, application services, cache-related services, the operation log interceptor, and the UnitOfWork interceptor. It is the shared layer for all microservice application layers and is required by each of them.</Description>
-		<PackageTags>Adnc.Shared.Application.Contracts</PackageTags>
-	</PropertyGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\..\Infrastructures\Core\Adnc.Infra.Core.csproj" />
-	</ItemGroup>
-</Project>

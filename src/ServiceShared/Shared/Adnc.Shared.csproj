@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-	<PropertyGroup>
-		<Description>All services depend on this project.</Description>
-		<PackageTags>adnc,adnc.shared</PackageTags>
-	</PropertyGroup>
-</Project>
