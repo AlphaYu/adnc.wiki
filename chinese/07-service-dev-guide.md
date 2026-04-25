@@ -1,4 +1,4 @@
-# 服务层开发指引
+# ADNC 服务层开发指引
 
 [GitHub 仓库地址](https://github.com/alphayu/adnc)
 
