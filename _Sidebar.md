@@ -1,3 +1,3 @@
-[Documentation](https://docs.aspdotnetcore.net/wiki/en/)
+[Documentation](https://docs.aspdotnetcore.net)
 
-[文档](https://docs.aspdotnetcore.net/wiki/zh-cn/)
+[文档](https://docs.aspdotnetcore.net/README_ZH)
