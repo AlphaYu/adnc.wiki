@@ -1,3 +1,3 @@
-[Docs Index ](Home)
+[Documentation](https://docs.aspdotnetcore.net/wiki/en/)
 
-[文档索引](Home)
+[文档](https://docs.aspdotnetcore.net/wiki/zh-cn/)
